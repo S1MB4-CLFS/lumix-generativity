@@ -21,6 +21,8 @@ class Page(HTMLParser):
     def __init__(self):
         super().__init__()
         self.resources = []
+        self.anchors = set()
+        self.downloads = []
         self.stages = []
         self.script_blocks = []
         self.in_script = False
@@ -28,9 +30,14 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if "id" in attrs:
+            self.anchors.add(attrs["id"])
         for key in ("src", "href"):
             if key in attrs:
-                self.resources.append(attrs[key])
+                if tag == "a" and key == "href" and "download" in attrs:
+                    self.downloads.append(attrs[key])
+                else:
+                    self.resources.append(attrs[key])
         if tag == "button" and "data-pair-count" in attrs:
             self.stages.append(int(attrs["data-pair-count"]))
         if tag == "meta" and attrs.get("http-equiv", "").lower() == "content-security-policy":
@@ -55,6 +62,12 @@ def check_page():
     require(tuple(page.stages) == STAGES, "The three stage controls do not match the drawings.")
     require(all(url.startswith(("data:", "#")) for url in page.resources),
             "The page contains a resource reference outside itself.")
+    require(all(url[1:] in page.anchors for url in page.resources if url.startswith("#")),
+            "A link to a section on the live README is broken.")
+    require({"lumix-projection", "project-notes", "from-a-point", "named-chain", "evidence"} <= page.anchors,
+            "The live README must contain the simulator and all three research chapters.")
+    require(page.downloads == ["How_we_reached_this.pdf"] and (ROOT / page.downloads[0]).is_file(),
+            "The illustrated note must be available as an optional local download.")
     require(len(page.script_blocks) == 1, "Expected one self-contained simulator script.")
     digest = b64encode(sha256(page.script_blocks[0].encode()).digest()).decode()
     directives = {directive.strip() for directive in page.policy.split(";")}
