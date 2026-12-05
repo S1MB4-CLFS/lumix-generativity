@@ -24,6 +24,10 @@ class Page(HTMLParser):
         self.anchors = set()
         self.downloads = []
         self.stages = []
+        self.rates = []
+        self.modes = []
+        self.pressure_sides = []
+        self.speed_limits = {}
         self.script_blocks = []
         self.in_script = False
         self.policy = ""
@@ -40,6 +44,14 @@ class Page(HTMLParser):
                     self.resources.append(attrs[key])
         if tag == "button" and "data-pair-count" in attrs:
             self.stages.append(int(attrs["data-pair-count"]))
+        if tag == "button" and "data-hz" in attrs:
+            self.rates.append(int(attrs["data-hz"]))
+        if tag == "button" and "data-mode" in attrs:
+            self.modes.append(attrs["data-mode"])
+        if tag == "button" and "data-side" in attrs:
+            self.pressure_sides.append(attrs["data-side"])
+        if tag == "input" and attrs.get("id") in ("lx-a", "lx-b"):
+            self.speed_limits[attrs["id"]] = (attrs.get("min"), attrs.get("max"))
         if tag == "meta" and attrs.get("http-equiv", "").lower() == "content-security-policy":
             self.policy = attrs["content"]
         if tag == "script":
@@ -60,6 +72,12 @@ def check_page():
     page.feed((ROOT / "index.html").read_text(encoding="utf-8"))
     page.close()
     require(tuple(page.stages) == STAGES, "The three stage controls do not match the drawings.")
+    require(page.rates == [0, 30, 60, 120], "The live and fixed-rate buttons must be present.")
+    require(page.modes == ["mirror", "compare"], "Both views of the simulator must be present.")
+    require(page.pressure_sides == ["left", "right", "top", "bottom", "all"],
+            "The pressure controls must cover each side and all sides together.")
+    require(page.speed_limits == {"lx-a": ("0", "1000000"), "lx-b": ("0", "1000000")},
+            "Both exact RPM controls must span the full range.")
     require(all(url.startswith(("data:", "#")) for url in page.resources),
             "The page contains a resource reference outside itself.")
     require(all(url[1:] in page.anchors for url in page.resources if url.startswith("#")),
