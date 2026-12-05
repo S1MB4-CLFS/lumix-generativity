@@ -2,9 +2,11 @@
 from argparse import ArgumentParser
 from html.parser import HTMLParser
 from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
 ROOT = Path(__file__).resolve().parents[1]
+ARCHIVE_NAME = "lumix-spin-and-pressure.zip"
 
 
 class NotesBoundary(HTMLParser):
@@ -45,8 +47,26 @@ def public_page(source):
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--with-download", action="store_true",
+                        help="Include an offline ZIP next to the page and link it from the navigation.")
     args = parser.parse_args()
     source_path = ROOT / "index.html"
     if args.output.resolve() == source_path:
         parser.error("Choose an export path separate from the full research edition.")
-    args.output.write_text(public_page(source_path.read_text(encoding="utf-8")), encoding="utf-8")
+    page = public_page(source_path.read_text(encoding="utf-8"))
+    if args.with_download:
+        archive = args.output.with_name(ARCHIVE_NAME)
+        if archive.resolve() == args.output.resolve():
+            parser.error("The HTML output and the offline ZIP need separate filenames.")
+        # The offline copy has its controls, drawings, and notes embedded in one file.
+        # Only the web copy needs the link to download it.
+        nav_end = '<a href="#project-notes">Project notes</a></nav>'
+        if page.count(nav_end) != 1:
+            raise ValueError("Expected one project navigation bar in the public page.")
+        with ZipFile(archive, "w") as package:
+            entry = ZipInfo("index.html")
+            entry.external_attr = 0o100644 << 16
+            package.writestr(entry, page.encode("utf-8"), compress_type=ZIP_DEFLATED, compresslevel=9)
+        download = f'<a href="{ARCHIVE_NAME}" download>Download offline (ZIP)</a>'
+        page = page.replace(nav_end, '<a href="#project-notes">Project notes</a>' + download + '</nav>')
+    args.output.write_text(page, encoding="utf-8")

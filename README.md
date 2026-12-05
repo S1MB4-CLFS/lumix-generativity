@@ -1,8 +1,8 @@
 # LUMIX · Generativity
 
-**[Run the full spin and pressure model without signing in](https://lumix-nested-spin-mpb.marovw.chatgpt.site/)**
+**[Open LUMIX · Spin and Pressure on GitHub Pages](https://s1mb4-clfs.github.io/lumix-generativity/)**
 
-On the public homepage you can press anywhere on either view, hold several sides at once, reverse the spin, and change its speed. The front and back respond to the same touch.
+The simulator opens immediately, without an account. Press the left rim on the front and watch the same dent appear on the right of the back view. You can hold several sides, change the spin speed, or reverse it.
 
 ## Turn the drawing here
 
@@ -21191,7 +21191,9 @@ Marek Paweł Bargiel began with a point. When he called it a *starting* point, t
 
 ## Run it offline
 
-[Download the repository as a ZIP](https://github.com/S1MB4-CLFS/lumix-generativity/archive/refs/heads/main.zip), extract it, and open **index.html** in a browser. The same interactive README works offline, including the three drawings, their origin, the named chain and the research notes. The public homepage contains the model, drawings and their construction notes. This repository also contains the research chapters.
+[Download the offline simulator (ZIP)](https://s1mb4-clfs.github.io/lumix-generativity/lumix-spin-and-pressure.zip), extract it, and open **index.html** in a browser. The three drawings, pressure controls, and construction notes work offline. Anyone can use or pass on this copy.
+
+Repository members can also [download the research edition](https://github.com/S1MB4-CLFS/lumix-generativity/archive/refs/heads/main.zip), which includes the named chain, evidence notes, and illustrated account.
 
 1. Pause and select **1 pair**, **2 pairs**, then **14 pairs**. Each square touches its circle at all four corners. The outer rim stays the same size.
 2. At fourteen pairs, hold **Left**. The front dents on the left and the back dents on the right. You are looking at the same event twice.
