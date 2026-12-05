@@ -12,6 +12,11 @@ END = "<!-- END interactive STL -->"
 SVG = "{http://www.w3.org/2000/svg}"
 
 
+def coordinate(value):
+    # The integer construction grid has 100 subdivisions per display unit.
+    return f"{value / 100:.2f}".rstrip("0").rstrip(".")
+
+
 def triangle(a, b, c):
     ux, uy, uz = (b[i] - a[i] for i in range(3))
     vx, vy, vz = (c[i] - a[i] for i in range(3))
@@ -20,7 +25,7 @@ def triangle(a, b, c):
     if not norm:
         raise ValueError("Degenerate triangle in the drawing")
     direction = " ".join(f"{x / norm:.3g}" for x in normal)
-    vertices = [f"vertex {x} {y} {z}" for x, y, z in (a, b, c)]
+    vertices = ["vertex " + " ".join(coordinate(v) for v in point) for point in (a, b, c)]
     return "\n".join([f"facet normal {direction}", "outer loop", *vertices, "endloop", "endfacet"])
 
 
