@@ -1,0 +1,95 @@
+"""Check the portable projection, its script integrity, and the original construction."""
+from base64 import b64decode, b64encode
+from hashlib import sha256
+from html.parser import HTMLParser
+from math import hypot, isclose, sqrt
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+
+ROOT = Path(__file__).resolve().parents[1]
+STAGES = (1, 2, 14)
+PLATES = ("01-one-pair.png", "02-two-pairs.png", "03-fourteen-pairs.png")
+
+
+def require(condition, reason):
+    if not condition:
+        raise SystemExit(reason)
+
+
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.resources = []
+        self.stages = []
+        self.script_blocks = []
+        self.in_script = False
+        self.policy = ""
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        for key in ("src", "href"):
+            if key in attrs:
+                self.resources.append(attrs[key])
+        if tag == "button" and "data-pair-count" in attrs:
+            self.stages.append(int(attrs["data-pair-count"]))
+        if tag == "meta" and attrs.get("http-equiv", "").lower() == "content-security-policy":
+            self.policy = attrs["content"]
+        if tag == "script":
+            self.in_script = True
+            self.script_blocks.append("")
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self.in_script = False
+
+    def handle_data(self, data):
+        if self.in_script:
+            self.script_blocks[-1] += data
+
+
+def check_page():
+    page = Page()
+    page.feed((ROOT / "index.html").read_text(encoding="utf-8"))
+    page.close()
+    require(tuple(page.stages) == STAGES, "The three stage controls do not match the drawings.")
+    require(all(url.startswith(("data:", "#")) for url in page.resources),
+            "The page contains a resource reference outside itself.")
+    require(len(page.script_blocks) == 1, "Expected one self-contained simulator script.")
+    digest = b64encode(sha256(page.script_blocks[0].encode()).digest()).decode()
+    directives = {directive.strip() for directive in page.policy.split(";")}
+    for expected in ("default-src 'none'", "connect-src 'none'", f"script-src 'sha256-{digest}'"):
+        require(expected in directives, f"Missing or changed offline policy: {expected}")
+    embedded = {sha256(b64decode(url.partition(",")[2])).digest()
+                for url in page.resources if url.startswith("data:image/png;base64,")}
+    for name in PLATES:
+        plain = (ROOT / "figures" / name).read_bytes()
+        require(sha256(plain).digest() in embedded, f"The page does not contain the original {name}.")
+
+
+def check_geometry():
+    root = ET.parse(ROOT / "figures/03-fourteen-pairs.svg").getroot()
+    ns = {"s": "http://www.w3.org/2000/svg"}
+    pairs = root.findall("s:g/s:g", ns)
+    require(len(pairs) == 14, "The vector drawing must contain fourteen pairs.")
+    previous = None
+    for i, pair in enumerate(pairs, start=1):
+        circle = pair.find("s:circle", ns)
+        square = pair.find("s:rect", ns)
+        require(circle is not None and square is not None, f"Missing geometry at pair {i}.")
+        cx, cy, radius = (float(circle.attrib[k]) for k in ("cx", "cy", "r"))
+        x, y, w, h = (float(square.attrib[k]) for k in ("x", "y", "width", "height"))
+        require(isclose(cx, 0, abs_tol=1e-10) and isclose(cy, 0, abs_tol=1e-10)
+                and isclose(w, h) and radius > 0 and w > 0, f"Shape or center mismatch at pair {i}.")
+        for px in (x, x+w):
+            for py in (y, y+h):
+                require(isclose(hypot(px-cx, py-cy), radius), f"Corner misses the rim at pair {i}.")
+        if previous is not None:
+            require(isclose(radius, previous/sqrt(2)), f"Circle misses the preceding midpoints at pair {i}.")
+        previous = radius
+
+
+if __name__ == "__main__":
+    check_page()
+    check_geometry()
+    print("OK: three stages, embedded original plates, offline script policy, and fourteen inscribed pairs.")
