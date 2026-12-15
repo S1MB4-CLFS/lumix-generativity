@@ -6,13 +6,28 @@ Press the left rim in **Front / back** and watch the dent appear on the right of
 
 Under **Exact speeds & frame controls**, enter up to **1,000,000 simulated RPM**, align the drawings, or step through the motion one frame at a time. The simulator opens without an account.
 
+## [Pulse order · 24 rotors](https://s1mb4-clfs.github.io/lumix-generativity/pulse-order.html)
+
+Play four equal 200 ms pulses forward and backward. At **1.70**, with start intervals of **210, 380 and 780 ms**, the marks on rotor 24 settle one quarter-turn apart relative to rotor 23. At **1.75** they finish together. Switch back to **1.70** and compare **Original link**, **Modified · weak probe** and **Modified · stronger probe** to see which differences reach the motor after 12 seconds of quiet.
+
+This separate experiment uses a rotating chain. The Spin and Pressure projection above still uses the original 1, 2 and 14 drawings.
+
+| Recorded test | Result in simulation |
+| --- | --- |
+| Original link, measured at the marked rotor | 19 vs 18 quarter-turns for all 3,993 forward/reverse pairs on the selected grid |
+| Modified link, noisy motor readout, six orders | 672/768 correct on the AB adjacency task. Balanced accuracy was 90.625%, below the 95% target. |
+| Forward/reverse subset of that same test | 255/256 correct |
+| Original link or weak probe, same decoder | 50% balanced accuracy in either control |
+
+[Read the method and limits](experiments/pulse-order/README.md) · [Fixed protocol](experiments/pulse-order/PROTOCOL.md) · [Grid](experiments/pulse-order/results/grid.csv) · [Decoder trials](experiments/pulse-order/results/trials.csv)
+
 ## Where the model came from
 
 Marek Paweł Bargiel began with a point. When he called it a *starting* point, the mark acquired a before and an after. His question for Generativity is what can survive that interval and change what comes next. This repository gives the question a drawing you can touch and a written record you can challenge.
 
 ## Run it offline
 
-[Download the offline simulator (ZIP)](https://s1mb4-clfs.github.io/lumix-generativity/lumix-spin-and-pressure.zip), extract it, and open **index.html** in a browser. The three drawings, pressure controls, and construction notes work offline. Anyone can use or pass on this copy.
+[Download the offline simulator (ZIP)](https://s1mb4-clfs.github.io/lumix-generativity/lumix-spin-and-pressure.zip), extract both files together, and open **index.html** in a browser. Choose **Pulse order · 24 rotors** for the new lab. Both simulations work offline. Anyone can use or pass on this copy.
 
 Repository members can also [download the research edition](https://github.com/S1MB4-CLFS/lumix-generativity/archive/refs/heads/main.zip), which includes the named chain, evidence notes, and illustrated account.
 
@@ -32,6 +47,6 @@ Repository members can also [download the research edition](https://github.com/S
 | [What the tests tell us](docs/Evidence-and-open-questions.md) | What the notebook trials found, what an imitator could copy, and what would count as evidence of inherited judgment. |
 | [Offline controls and original images](docs/Offline-guide.md) | Phone and keyboard controls, the meaning of the readouts, and how to pass the projection to someone else. The original plates are in [figures](figures/). |
 
-The work belongs to **Generativity**, the third part of the *Spine of Becoming*. The sequence runs Alignment → Communion → Generativity → Resonance. Marek originated the framework and directs its development. Simba helped document it and implement the projection. Historical review also involved Gemini. This repository preserves the conversation and research as of **5 December 2026** through a curated account.
+The work belongs to **Generativity**, the third part of the *Spine of Becoming*. The sequence runs Alignment → Communion → Generativity → Resonance. Marek originated the framework and directs its development. Simba helped document it and implement the projection. Historical review also involved Gemini. The original account covers the research through **5 December 2026**. The pulse-order experiment was added on **15 December 2026**.
 
-To check an extracted copy with Python 3, run `python3 tools/verify.py` from the repository root. After editing the three research chapters in `docs/`, run `python3 tools/refresh_reader.py` with Pandoc installed to refresh their text in the live README. The browser application itself has no build step.
+To check an extracted copy with Python 3, run `python3 tools/verify.py` from the repository root. Run `node tools/verify_order.cjs` to exercise the order lab and its controls. After editing the three research chapters in `docs/`, run `python3 tools/refresh_reader.py` with Pandoc installed to refresh their text in the live README. The browser application itself has no build step.

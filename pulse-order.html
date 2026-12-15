@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; connect-src 'none'; form-action 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-J7vJcFkvLeI95F1IMIpInObjninG6SHS4b5HvrblTe4='">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LUMIX • Pulse order</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08111d;color:#e6f2ff;font:15px/1.45 system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:26px 17px 34px}
+h1{font-weight:630;font-size:clamp(28px,5vw,44px);letter-spacing:-.04em;margin:5px 0 8px;line-height:1.1}
+header{margin-bottom:20px}
+h2{font-size:17px;margin:0 0 8px}
+p{margin:4px 0 9px;color:#b6c7d8}
+small,.tag{letter-spacing:.12em;font-weight:650;text-transform:uppercase;color:#8da8c1;font-size:11px}
+.tag{color:#85e6d9}
+section,.panel{background:#101e30;border:1px solid #263953;padding:17px;border-radius:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.panel{min-width:0;text-align:center;padding:15px 8px;margin:0}
+.panel:first-child{color:#71caff}
+.panel:last-child{color:#ffb681}
+svg{display:block;width:100%;margin:auto}
+svg.dial{max-width:180px}
+.big{font-size:27px;font-weight:660;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.muted{color:#afc5dc;font-size:13px}
+.flex{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.space{justify-content:space-between}
+button,select{background:#1a3048;border:1px solid #36516d;cursor:pointer;color:#c8e0f5;border-radius:9px;padding:9px 12px;font:inherit;font-size:13px;font-weight:600}
+button[aria-pressed=true]{background:#a2e9dc;color:#102233;border-color:#a2e9dc}
+input{accent-color:#80dacf;width:100%;margin:5px 0 0;height:22px;cursor:pointer}
+output{font-weight:650;font-variant-numeric:tabular-nums;color:#a2e9dc}
+label{display:block;font-size:14px}
+li{padding:3px 0}
+.m{margin-top:16px}
+details{font-size:14px;color:#b5cbe0;margin:17px 3px}
+summary{cursor:pointer;color:#deeefa;font-weight:630}
+b{color:#e3effc}
+#result{margin:13px 0 0;font-size:18px;font-weight:630;letter-spacing:-.015em}
+.bar{height:26px;position:relative;background:#09131f;margin:11px 4px 5px;border-radius:4px;overflow:hidden}
+.bar i{position:absolute;top:4px;height:18px;background:currentColor;border-radius:2px}
+.dial{margin:10px auto 4px}
+#curve{width:100%;height:140px;margin:4px 0 0}
+#peak{font-variant-numeric:tabular-nums}
+.caption{font-size:13px;color:#b0c6d9;margin-top:9px}
+select{max-width:100%}
+footer{font-size:12px;color:#8ba3bd}
+button:hover{border-color:#a2e9dc}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffbd6c}
+ @media(max-width:510px){main{padding:16px 12px}
+section{padding:14px}
+.big{font-size:22px}
+button{padding:8px 9px}
+.muted{font-size:12px}
+.panel{padding:13px 5px}
+h2{font-size:16px}
+}
+a{color:#89e6da;text-underline-offset:3px}
+nav{margin-bottom:20px;font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+table{width:100%;text-align:left;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 5px;border-bottom:1px solid #30445c}
+td:last-child,th:last-child{text-align:right}
+th{color:#8de1d8}
+.mode-label{margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="LUMIX"><a href="index.html#lumix-projection">← Spin and pressure</a><a href="#results">Recorded tests ↓</a></nav>
+<header><div class="tag">LUMIX &nbsp; / &nbsp; 24 rotors &nbsp; / &nbsp; 443 RPM</div>
+<h1>Four pulses, played both ways</h1>
+<p>Four 200 ms pulses reach rotor 24. The second run reverses their timing and keeps the same power spectrum. Compare the final marks, then check what reaches the motor at rotor 1.</p></header>
+<section><div class="flex space"><label for="load"><b>Brake strength</b></label><output id="val" for="load"></output></div>
+<input type="range" id="load" value="1700" min="600" max="2850" step="1">
+<div class="flex" id="presets" role="group" aria-label="Brake presets">
+<button data-b="700">0.70</button>
+<button data-b="1400">1.40</button>
+<button data-b="1700">1.70</button>
+<button data-b="1750">1.75</button>
+<button data-b="2800">2.80</button>
+</div>
+<div class="flex space m"><label for="timing">Time between pulse starts (ms)</label><select id="timing">
+<option value="210,380,780">210 · 380 · 780</option>
+<option value="205,375,775">205 · 375 · 775</option>
+<option value="215,385,785">215 · 385 · 785</option>
+<option value="215,375,785">215 · 375 · 785</option>
+<option value="210,780,380">210 · 780 · 380</option>
+<option value="380,780,210">380 · 780 · 210</option>
+<option value="780,210,380">780 · 210 · 380</option>
+<option value="780,380,210">780 · 380 · 210</option>
+<option value="380,210,780">380 · 210 · 780</option>
+<option value="380,380,380">380 · 380 · 380</option></select></div>
+<div class="mode-label" id="mode-label">Link between rotors 23 and 24</div>
+<div class="flex" id="modes" role="group" aria-labelledby="mode-label">
+<button data-mode="0">Original link</button>
+<button data-mode="1">Modified · weak probe</button>
+<button data-mode="2">Modified · stronger probe</button>
+</div>
+<p class="caption" id="modeinfo"></p>
+</section>
+<noscript>Enable JavaScript to run the two simulations. The recorded results below are available offline.</noscript>
+<div class="grid" id="cards"></div>
+<div id="result" role="status" aria-live="polite"></div>
+<p class="caption">Each mark tracks rotor 24 relative to 23, clockwise for lag. Both runs start aligned. A full set of four quarter-turns returns the mark to the same place.</p>
+<section>
+<h2>What the motor can read after 12 seconds</h2>
+<p class="muted">Difference between the two motor responses to the same 100 ms test pulse at rotor 24. Forward minus reverse, in mN·m.</p>
+<div class="flex space"><span class="muted">Peak absolute difference</span><output id="peak"></output></div>
+<svg id="curve" role="img" aria-label="Difference in motor torque in the two seconds following the test pulse"></svg>
+<div class="flex space muted"><span>Probe starts</span><span>1 s</span><span>2 s</span></div>
+<p id="readout" class="caption"></p></section>
+<section id="results">
+<div class="tag">Recorded tests · fixed settings</div>
+<h2>Which history can the motor read?</h2>
+<p>At 1.70 with 210, 380 and 780 ms intervals, switch from the original link to the two modified settings. The marks stay apart. Only the stronger probe on the modified link gives visibly different motor signals.</p>
+<p>At 1.75 both marks finish together on the original link. This is one boundary of the example.</p>
+<details open>
+<summary>128 sets of six possible orders</summary>
+<p>Label the short, middle and long intervals A, B and C. The decoder had one task, to tell whether A came immediately before B. Each new set varied the intervals by up to 5 ms and the write strength by up to 1%. Only the noisy motor samples went to the decoder.</p>
+<table>
+<thead><tr><th scope="col">Order</th><th scope="col">AB present</th><th scope="col">Correct</th></tr></thead>
+<tbody>
+<tr><td>ABC</td><td>Yes</td><td>128 / 128</td></tr>
+<tr><td>ACB</td><td>No</td><td>84 / 128</td></tr>
+<tr><td>BAC</td><td>No</td><td>108 / 128</td></tr>
+<tr><td>BCA</td><td>No</td><td>97 / 128</td></tr>
+<tr><td>CAB</td><td>Yes</td><td>128 / 128</td></tr>
+<tr><td>CBA</td><td>No</td><td>127 / 128</td></tr>
+</tbody></table>
+<p><b>672 / 768 correct.</b> Averaging the success rates for “yes” and “no” gave 90.625% balanced accuracy, below the 95% target. The original link and weak probe controls each scored 50% on this measure.</p>
+<p>The narrower ABC versus CBA comparison gave 255 / 256. No probe changed the settled quadrant in the 768 modified runs.</p>
+</details>
+</section>
+<details><summary>Model, test limits and controls</summary>
+<p>Each pulse lasts 200 ms. Reversing the command in time preserves the command’s Fourier magnitude exactly. This does not imply equal mechanical work. The rotating chain has a speed controller on rotor 1 and a brake proportional to rotor 24 speed. Link torque is 0.001 times [400 sin(4d) + 4v], with angle difference d and relative angular speed v. Four equivalent spring positions repeat each turn.</p>
+<p>The modified case uses one fixed change at link 23–24 for the entire trial. A small angular deflection still follows the original law exactly. A larger deflection encounters a change in restoring torque depending on orientation. The weak test uses 0.2 and the stronger one 0.8. The original uses 0.8. Traces here have no added measurement noise.</p>
+<p>For the original link, 3,993 paired simulations used 205–215, 375–385 and 775–785 ms in 1 ms steps at each of 1.683, 1.700 and 1.717. All finished 19 vs 18 quarter-turns apart from initial alignment. The angle is observable with a mark. Ordinary motor feedback alone cannot distinguish these two settled positions. Changing the strength to 1.75 at the central spacings makes both end at 19.</p>
+<p>This is a numerical test of two specified commands from a known starting alignment. The settings describe a simulation. They have no hardware or biological calibration.</p>
+<p>The browser runs a fourth-order Runge–Kutta solver at 0.5 ms steps. Motor traces are sampled every millisecond. The plot has a minimum vertical range of ±0.01 mN·m to avoid magnifying numerical roundoff.</p></details>
+<footer>Offline experiment • Each change runs both simulations from the same initial state.</footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),pi=Math.PI,ref=443*pi/30;
+let mode=0, latest;
+// q[0..23] are angles in the rotating frame. The next 24 entries are speed errors.
+function simulate(gaps,B,variant){
+ const a=new Float64Array(48),tmp=new Float64Array(48),[k1,k2,k3,k4]=Array.from({length:4},()=>new Float64Array(48)),h=.0005;
+ function rhs(s,o,brake){
+   o[24]=-40*s[24];o[23]=s[47];
+   for(let k=0;k<23;k++){
+      let d=s[k]-s[k+1],v=s[k+24]-s[k+25],f=Math.sin(4*d);
+      // This change stays active during writing, settling and probing.
+      if(variant && k===22){
+         const u=(1-Math.cos(4*d))/2;
+         if(u>.02 && u<.35){
+           const x=pi*(u-.02)/.33,ss=Math.sin(x),z=16/(3*Math.sqrt(3))*ss**3;
+           f+=.22*z*(f*Math.cos(x)*Math.cos(d-pi/6)-.5*.33/(4*pi)*ss*Math.sin(d-pi/6));
+         }
+      }
+      const t=400*f+4*v;
+      o[k]=s[24+k];o[24+k]-=t;o[25+k]=t;
+   }
+   o[47]-=brake*(ref+s[47]);
+ }
+ function step(b){
+   rhs(a,k1,b); for(let i=0;i<48;i++)tmp[i]=a[i]+h*.5*k1[i];
+   rhs(tmp,k2,b);for(let i=0;i<48;i++)tmp[i]=a[i]+h*.5*k2[i];
+   rhs(tmp,k3,b);for(let i=0;i<48;i++)tmp[i]=a[i]+h*k3[i];
+   rhs(tmp,k4,b);for(let i=0;i<48;i++)a[i]+=h/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]);
+ }
+ function advance(n,b){const load=b*400/ref;for(let i=0;i<n*2;i++)step(load)}
+ for(const g of gaps){advance(200,B);advance(g-200,0)}
+ advance(200,B);advance(12000,0);
+ // Record the last link before reading the motor. The probe itself is excluded.
+ const q=(a[22]-a[23])*2/pi,tr=new Float64Array(2000);
+ for(let i=0;i<2000;i++){tr[i]=-40*a[24];advance(1,i<100?(variant === 1 ? .2 : .8):0)}
+ return {q,round:Math.round(q),tr,gaps}
+}
+function card(r,title){
+ const n=((r.round%4)+4)%4, length=r.gaps.reduce((x,y)=>x+y,200);
+ let time=0,bars='';
+ for(let j=0;j<4;j++){bars+='<i style="left:'+100*time/length+'%;width:'+20000/length+'%"></i>';time+=r.gaps[j]||0}
+ return '<div class="panel"><strong>'+title+'</strong><div class="bar" aria-hidden="true">'+bars+'</div><div class="muted">'+r.gaps.join(' · ')+' ms</div><svg viewBox="0 0 158 158" class="dial" role="img" aria-label="Lag '+90*n+' degrees"><circle cx="79" cy="79" r="66" fill="#0a1524" stroke="#3b506c"/><path d="M79 5V20 M5 79H20 M79 153V138 M153 79H138" stroke="#66819c" stroke-width="2"/><g transform="rotate('+n*90+' 79 79)"><path d="M79 16 142 79 79 142 16 79Z" stroke="currentColor" stroke-width="2" fill="currentColor" fill-opacity=".07"/><circle cx="79" cy="16" r="7" fill="currentColor" stroke="#0a1524" stroke-width="2"/></g><text x="79" y="86" font-size="23" fill="currentColor" text-anchor="middle">'+90*n+'°</text></svg><div class="big">'+r.round+'</div><div class="muted">quarter-turns of lag</div></div>'
+}
+function plot(){
+ if(!latest)return;
+ let {a,b}=latest,d=a.tr.map((y,i)=>y-b.tr[i]),peak=Math.max(...d.map(Math.abs)),scale=Math.max(peak,.01);
+ const w=$('curve').clientWidth||350;
+ const points=Array.from(d,(y,i)=>(i*w/1999).toFixed(2)+','+(70-y/scale*52).toFixed(2)).join(' ');
+ $('curve').setAttribute('viewBox','0 0 '+w+' 140');
+ $('curve').innerHTML='<path d="M0 70H'+w+' M'+w/2+' 10V130" stroke="#486078" stroke-dasharray="4 4"/><polyline fill="none" stroke="#86e9d9" stroke-width="2" points="'+points+'"/><g fill="#97afc8" font-size="11"><text x="0" y="14">+'+scale.toFixed(2)+'</text><text x="0" y="136">−'+scale.toFixed(2)+'</text></g>';
+ $('peak').textContent=(peak<1e-6?'< 0.000001':peak.toFixed(4))+' mN·m';
+ $('readout').textContent=peak<1e-6?'The two signals match to numerical precision.':'The same test pulse produces different motor responses in these runs.';
+}
+function render(){
+ const strength=+$('load').value/1000,g=$('timing').value.split(',').map(Number);
+ $('val').textContent=strength.toFixed(3);
+ document.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.b===+$('load').value));
+ document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.mode===mode));
+ $('modeinfo').textContent=['Original spring throughout. Probe strength 0.8.','One fixed change at link 23–24 throughout. Probe strength 0.2.','One fixed change at link 23–24 throughout. Probe strength 0.8.'][mode];
+ const a=simulate(g,strength,mode),b=simulate(g.slice().reverse(),strength,mode);
+ latest={a,b};$('cards').innerHTML=card(a,'Forward')+card(b,'Reverse');
+ $('result').textContent=(a.round-b.round)%4===0?'The two marks finish together.':'The two marks finish in different positions.';
+ plot()
+}
+$('load').oninput=()=>$('val').textContent=(+$('load').value/1000).toFixed(3);
+$('load').onchange=render;$('timing').onchange=render;
+document.querySelectorAll('[data-mode]').forEach(x=>x.onclick=()=>{mode=+x.dataset.mode;render()});
+document.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{$('load').value=x.dataset.b;render()});
+window.addEventListener('resize',plot);render()
+</script>
+</body>
+</html>

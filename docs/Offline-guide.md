@@ -4,9 +4,9 @@ A Generativity projection by Marek Paweł Bargiel, developed with Simba. 5 Decem
 
 ## Open it
 
-Extract the ZIP and open **index.html** in a browser. On Android, extract it in Files or My Files, then open the extracted page with a browser. A messaging app or file preview may show only a still. The simulation runs locally, including in airplane mode. It uses no account, internet connection, device permissions, or installation.
+Extract both HTML files to the same folder and open **index.html** in a browser. On Android, extract it in Files or My Files, then open the extracted page with a browser. A messaging app or file preview may show only a still. The simulation runs locally, including in airplane mode. It uses no account, internet connection, device permissions, or installation.
 
-**index.html** contains the three original drawings, the working simulation, and Marek’s explanation. The public offline ZIP contains this self-contained page. The research repository also includes the illustrated PDF, separate figures, and the full research chapters.
+**index.html** contains the three original drawings, the working simulation, and Marek’s explanation. The public offline ZIP also contains **pulse-order.html**, a separate 24-rotor experiment. Each page includes its own simulation code. The research repository also includes the illustrated PDF, separate figures, and the full research chapters.
 
 ## See what Marek means
 
@@ -21,6 +21,15 @@ Choose **Compare speeds** for two front views. A starts at 440 RPM and B at 443 
 Open **Exact speeds & frame controls** to set A or B up to **1,000,000 simulated RPM**. Pause, choose **Align phases**, then **Step 1 frame** to compare the drawings at the same instant. **Show phase marker** helps you follow one corner through a full turn. To compare identical runs, let the rings settle, enter the same RPM on both sides, and align them before applying pressure.
 
 Changing the pair count returns the figure to its resting shape, upright at 1× zoom. Direction, speed, strength, and play/pause are retained. At one pair there is only one drawn circle, so the separate inner-ring reading shows a dash.
+
+## Pulse order · 24 rotors
+
+Select **Pulse order · 24 rotors** at the top of the page. Each run sends four 200 ms pulses to rotor 24, then waits 12 seconds after the last release. Forward and Reverse show the same command played in opposite directions.
+
+1. Keep the default **1.70** strength and **210 · 380 · 780** start intervals. The marked corners end one quarter-turn apart. The original spring gives the same motor response to a later probe.
+2. Choose **Modified · weak probe**, then **Modified · stronger probe**. The stronger probe makes the difference visible at rotor 1. The modification stays in place from the start of each run.
+3. Return to **Original link** and select **1.75**. Both marks now finish together. The presets are dimensionless brake strengths.
+4. **Recorded tests** shows results from the fixed study. Adjusting the controls only reruns the two live simulations. **Spin and pressure** returns to the original drawings.
 
 ## The record
 

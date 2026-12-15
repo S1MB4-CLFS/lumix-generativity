@@ -4,6 +4,10 @@ from hashlib import sha256
 from html.parser import HTMLParser
 from math import hypot, isclose, sqrt
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+import subprocess
+import sys
 import xml.etree.ElementTree as ET
 
 
@@ -67,6 +71,38 @@ class Page(HTMLParser):
             self.script_blocks[-1] += data
 
 
+def check_policy(page):
+    require(len(page.script_blocks) == 1, "Expected one self-contained simulator script.")
+    digest = b64encode(sha256(page.script_blocks[0].encode()).digest()).decode()
+    directives = {directive.strip() for directive in page.policy.split(";")}
+    for expected in ("default-src 'none'", "connect-src 'none'", f"script-src 'sha256-{digest}'"):
+        require(expected in directives, f"Missing or changed offline policy: {expected}")
+
+
+def check_order():
+    lab = ROOT / "pulse-order.html"
+    page = Page()
+    page.feed(lab.read_text(encoding="utf-8"))
+    page.close()
+    check_policy(page)
+    require("index.html#lumix-projection" in page.resources, "Missing return to Spin and pressure.")
+    require(all(url.startswith("data:") or url == "index.html#lumix-projection" or
+                (url.startswith("#") and url[1:] in page.anchors) for url in page.resources),
+            "Unexpected pulse-order resource.")
+    require(page.modes == ["0", "1", "2"], "Expected the original link and both probe controls.")
+    with TemporaryDirectory() as tmp:
+        out = Path(tmp) / "index.html"
+        subprocess.run([sys.executable, str(ROOT / "tools/export_public_model.py"),
+                        str(out), "--with-download"], check=True)
+        require((out.parent / lab.name).read_bytes() == lab.read_bytes(), "Stale public order lab.")
+        require('href="pulse-order.html"' in out.read_text(encoding="utf-8"), "Missing lab in export.")
+        with ZipFile(out.with_name("lumix-spin-and-pressure.zip")) as archive:
+            require(archive.read(lab.name) == lab.read_bytes(), "Offline lab differs from source.")
+            offline = archive.read("index.html").decode()
+            require('href="pulse-order.html"' in offline and "How_we_reached_this.pdf" not in offline
+                    and "lumix-spin-and-pressure.zip" not in offline, "Broken offline navigation.")
+
+
 def check_page():
     page = Page()
     page.feed((ROOT / "index.html").read_text(encoding="utf-8"))
@@ -78,7 +114,8 @@ def check_page():
             "The pressure controls must cover each side and all sides together.")
     require(page.speed_limits == {"lx-a": ("0", "1000000"), "lx-b": ("0", "1000000")},
             "Both exact RPM controls must span the full range.")
-    require(all(url.startswith(("data:", "#")) for url in page.resources),
+    require(page.resources.count("pulse-order.html") == 1, "Expected one link to Pulse order.")
+    require(all(url.startswith(("data:", "#")) or url == "pulse-order.html" for url in page.resources),
             "The page contains a resource reference outside itself.")
     require(all(url[1:] in page.anchors for url in page.resources if url.startswith("#")),
             "A link to a section on the live README is broken.")
@@ -86,11 +123,7 @@ def check_page():
             "The live README must contain the simulator and all three research chapters.")
     require(page.downloads == ["How_we_reached_this.pdf"] and (ROOT / page.downloads[0]).is_file(),
             "The illustrated note must be available as an optional local download.")
-    require(len(page.script_blocks) == 1, "Expected one self-contained simulator script.")
-    digest = b64encode(sha256(page.script_blocks[0].encode()).digest()).decode()
-    directives = {directive.strip() for directive in page.policy.split(";")}
-    for expected in ("default-src 'none'", "connect-src 'none'", f"script-src 'sha256-{digest}'"):
-        require(expected in directives, f"Missing or changed offline policy: {expected}")
+    check_policy(page)
     embedded = {sha256(b64decode(url.partition(",")[2])).digest()
                 for url in page.resources if url.startswith("data:image/png;base64,")}
     for name in PLATES:
@@ -123,4 +156,5 @@ def check_geometry():
 if __name__ == "__main__":
     check_page()
     check_geometry()
-    print("OK: three stages, embedded original plates, offline script policy, and fourteen inscribed pairs.")
+    check_order()
+    print("OK: both labs, original plates, geometry, offline policies and the two-page ZIP.")
