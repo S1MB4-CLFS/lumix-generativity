@@ -1,0 +1,6 @@
+Conditional predictions based on the earlier LUMIX 0.002 strength grid.
+Prepare phase 2 or 3 by R or F at 1.700 from aligned conditions, then apply four common F blocks at 1.700. No resets. 12 s settling per block.
+At 1.528, phase 2 requires R for phase 0. Phase 3 requires F. Repeated F stays in phase 2 when started there. No common one-, two- or three-block F/R word at this strength ends at phase 0 from both. FFFR, RFFR, RRFR should all work in four.
+At 1.530 the same R should take both to 0, and F repeated from phase 2 should cycle through 3, 0, 1, 2.
+Independent test of readout: fixed motor templates for prepared orientations 2 and 3 with a 100 ms, 0.8 read and 2 s sampling. Use R for template 2 and F for 3. Test whether this reaches 0 after observing the actual continuous histories.
+Exploratory follow-up: resolve the two map changes between the grid points and check sensitivity to timing errors.

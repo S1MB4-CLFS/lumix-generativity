@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; connect-src 'none'; form-action 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-dVJQDVMTKbN9TYhSir8TUhJCkUxKoG/GxQ9M+9812FA='">
+<link rel="icon" href="data:,">
+<title>LUMIX · Through zero</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--muted:#b2c6db;--mint:#8fe8d5;--line:#2d435c;--a:#78caff;--b:#ffba85}
+body{background:#08111d;color:#e6f2ff;margin:0;font:15px/1.48 system-ui,sans-serif}
+main{max-width:820px;margin:auto;padding:24px 16px 42px}
+nav,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+nav{margin-bottom:24px}
+a{color:var(--a);text-underline-offset:4px;font-size:14px}
+.tag{font-size:11px;text-transform:uppercase;letter-spacing:.14em;font-weight:680;color:var(--mint)}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.1;letter-spacing:-.045em;margin:7px 0 10px}
+h2{font-size:18px;letter-spacing:-.02em;margin:0}
+p{color:var(--muted);margin:6px 0 12px}
+section{margin:16px 0;padding:18px;background:#101e30;border:1px solid #263953;border-radius:16px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;text-align:center;align-items:center;margin:14px 0}
+.grid>span{font-size:13px;color:var(--muted)}
+.phase{position:relative;display:grid;place-items:center;aspect-ratio:1;width:clamp(42px,12vw,74px);margin:auto;color:var(--a);background:#0c1726;border:1px solid var(--line);border-radius:50%;font-size:clamp(18px,4vw,25px);font-weight:650}
+.phase.lower{color:var(--b)}
+.phase::before{position:absolute;inset:3px;border:2px solid transparent;border-top-color:currentColor;border-radius:50%;content:"";transform:rotate(var(--phase))}
+.phase::after{content:"";position:absolute;width:7px;height:7px;background:currentColor;border-radius:100%;transform:rotate(var(--phase)) translateY(calc(-.5 * clamp(42px,12vw,74px) + 5px))}
+.hint,details{font-size:13px;color:var(--muted)}
+output,.phase{font-variant-numeric:tabular-nums}
+output{color:var(--mint);font-weight:650}
+#outcome{font-size:20px;font-weight:650;letter-spacing:-.025em}
+input{width:100%;margin:0;accent-color:var(--mint);height:36px;cursor:pointer}
+button,select{cursor:pointer;border-radius:9px;font:inherit;font-weight:600;min-height:44px;background:#192f47;border:1px solid #39536d;padding:6px 9px;color:#e6f2ff}
+select:disabled{opacity:.55;cursor:default}
+button[aria-pressed=true]{color:#0b2231;background:var(--mint)}
+:focus-visible{outline:3px solid #f8d261;outline-offset:3px}
+hr{border:0;border-top:1px solid var(--line);margin:17px 0}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+.presets button{font-size:14px}
+.presets small{display:block;font-weight:400;opacity:.9;font-variant-numeric:tabular-nums}
+#bands{display:flex;position:relative;height:12px;margin:0 8px 6px}
+#bands i{opacity:.55}
+#bands b{position:absolute;top:-2px;height:16px;width:2px;background:white;z-index:1}
+#bands i.active{opacity:1}
+.s23{background:#6de3bd}.s32{background:#c0abff}.s22{background:#69b5ef}.s33{background:#ffa866}
+.key{display:flex;gap:6px 16px;justify-content:center;flex-wrap:wrap;font-size:12px;margin:8px auto 0;color:var(--muted)}
+.key i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+summary{cursor:pointer;color:#e4f1ff;padding:8px 0;font-size:15px}
+details+details{border-top:1px solid var(--line)}
+strong{color:#e6f2ff}
+#notice{margin:8px 0 0}
+@media(max-width:500px){main{padding:16px 11px 32px}section{padding:13px}.presets{grid-template-columns:1fr 1fr}.grid{gap:8px 2px}.grid>span{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="index.html#lumix-projection">← Spin and pressure</a><a href="pulse-order.html">Pulse order</a></nav>
+<div class="tag">LUMIX &nbsp; / &nbsp; 24 rotors &nbsp; / &nbsp; Recorded simulation</div>
+<h1>Through zero</h1>
+<p>Two runs start one quarter turn apart. Both read zero after the first pulse block. Change the pause to see which difference survives.</p>
+<section aria-label="Recorded phase paths">
+<div class="row"><h2>Last link · quarter turns</h2><output id="outcome" aria-live="polite"></output></div>
+<div class="grid">
+<span>Start</span><span>Pause end</span><span>Block 2</span><span>Final</span>
+<div class="phase" id="a0"></div><div class="phase" id="a1"></div><div class="phase" id="a2"></div><div class="phase" id="a3"></div>
+<div class="phase lower" id="b0"></div><div class="phase lower" id="b1"></div><div class="phase lower" id="b2"></div><div class="phase lower" id="b3"></div>
+</div>
+<div class="hint" id="error"></div>
+<hr>
+<div class="row"><label for="delay">Pause after block 1</label><output id="time" for="delay"></output></div>
+<input type="range" id="delay" min="1700" max="2150" step="1" value="1935">
+<div id="bands" aria-hidden="true"><b id="cursor"></b></div>
+<div class="row hint"><span>1,700 ms</span><span>Nominal timing</span><span>2,150 ms</span></div>
+<div class="key"><span><i class="s32"></i>Swap</span><span><i class="s22"></i>Both 2</span><span><i class="s23"></i>Keep</span><span><i class="s33"></i>Both 3</span></div>
+<div class="presets">
+<button type="button" data-ms="1800">Swap<small>1,800 ms</small></button>
+<button type="button" data-ms="1870">Both 2<small>1,870 ms</small></button>
+<button type="button" data-ms="1935">Keep<small>1,935 ms</small></button>
+<button type="button" data-ms="2000">Both 3<small>2,000 ms</small></button>
+</div>
+<hr>
+<div class="row"><label for="interval">Middle interval of block 2</label>
+<select id="interval"><option value="379">379 ms</option><option selected value="380">380 ms</option><option value="381">381 ms</option></select></div>
+<p class="hint" id="notice" aria-live="polite"></p>
+</section>
+<section>
+<h2>What zero hides</h2>
+<p>Zero is a rounded angle between rotors 23 and 24. Other parts of the chain can still be moving. Removing both the residual speed and angle differences in a numerical control sent both runs to phase 3 at every preset.</p>
+<details><summary>How the replay works</summary>
+<p>Each run uses three blocks of four 200 ms brake pulses. The nominal intervals between pulse starts are 780, 380 and 210 ms. Strengths are 1.534, 1.534 and 1.700. The first pause varies. Each of the last two blocks is followed by 12 seconds of free rotation at a 443 RPM reference. The final link has a phase-sensitive spring.</p>
+<p>The slider replays 451 recorded delays with a 1 ms integration step. One outcome at 2,090 ms changed at a finer step. The four presets were stable down to 0.125 ms steps. The 379 and 381 ms trials used 0.5 ms steps. No values are interpolated.</p>
+</details>
+<details><summary>Where it fails</summary>
+<p>All 64 sequences of three preset operations matched the predicted paths from both starts at nominal timing. When the three intervals in block 2 varied by up to 1 ms, only 9 of the 27 combinations preserved the pair at the Keep preset. The 128 nominal trajectories describe a deterministic simulation.</p>
+</details>
+<details><summary>Two ways to read the result</summary>
+<p>At 12 seconds of settling, the motor probe no longer distinguished the histories. Using a shared angular reference instead, the drive rotor accumulated about 8.918° of difference during the common move to zero. Reading that offset requires an external reference.</p>
+</details>
+</section>
+<div class="hint">Marek Paweł Bargiel · LUMIX · 16 December 2026</div>
+</main>
+<script>
+'use strict';
+const records = {"bands":[[1700,1778,"33"],[1779,1821,"32"],[1822,1913,"22"],[1914,1955,"23"],[1956,2044,"33"],[2045,2089,"32"],[2090,2150,"33"]],"nominal":[["11","33",0.05669422875],["11","33",0.05655830847],["11","33",0.05752224201],["11","33",0.05835610508],["11","33",0.05906036729],["11","33",0.05963577161],["11","33",0.06008332908],["11","33",0.06040431303],["11","33",0.06060025263],["11","33",0.06067292612],["11","33",0.06062435334],["11","33",0.06045678791],["11","33",0.06017270891],["11","33",0.05977481215],["11","33",0.05926600099],["11","33",0.05864937683],["11","33",0.05792822921],["11","33",0.05710602561],["11","33",0.05618640091],["11","33",0.05517314662],["11","33",0.05407019983],["11","33",0.05288163197],["11","33",0.05161163737],["11","33",0.05026452166],["11","33",0.04884469007],["11","33",0.04735663556],["11","33",0.045804927],["11","33",0.04419419721],["11","33",0.04252913103],["11","33",0.04081445342],["11","33",0.03905491759],["11","33",0.03725529322],["11","33",0.03542035482],["11","33",0.03355487012],["11","33",0.03166358877],["11","33",0.02975123114],["11","33",0.02782247731],["11","33",0.02588195638],["11","33",0.02393423603],["11","33",0.02216320648],["11","33",0.02261826727],["11","33",0.02298110876],["11","33",0.02325330074],["11","33",0.02343661912],["11","33",0.02353303763],["11","33",0.02354471894],["11","33",0.02347400564],["11","33",0.02332341079],["11","33",0.02309560823],["11","33",0.02279342264],["11","33",0.02241981942],["11","33",0.02197789428],["11","33",0.0214708628],["11","33",0.02090204973],["11","33",0.02027487828],["11","33",0.01959285932],["11","33",0.01885958052],["11","33",0.01807869546],["11","33",0.01725391283],["11","33",0.01638898558],["11","33",0.01548770021],["11","33",0.01455386612],["11","33",0.01503388312],["11","33",0.01602776142],["11","33",0.01695691858],["11","33",0.01782094608],["11","33",0.01861961807],["11","33",0.01935288869],["11","33",0.02002088899],["11","33",0.0206239234],["11","33",0.02116246581],["11","33",0.02163715525],["11","33",0.02204879121],["11","33",0.02239832853],["11","33",0.02268687204],["11","33",0.02291567083],["11","33",0.02308611219],["11","33",0.02319971536],["11","33",0.02325812488],["10","32",0.02326310384],["10","32",0.0232165268],["10","32",0.02312037259],["10","32",0.02297671688],["10","32",0.02278772463],["10","32",0.02255564239],["10","32",0.02228279053],["10","32",0.02197155533],["10","32",0.02162438106],["10","32",0.02124376196],["10","32",0.02083223432],["10","32",0.0203923684],["10","32",0.01992676055],["10","32",0.01943802523],["10","32",0.01892878723],["10","32",0.01840167386],["10","32",0.01785930739],["10","32",0.0173042975],["10","32",0.01673923391],["10","32",0.01616667928],["10","32",0.01558916213],["10","32",0.01500917011],["10","32",0.01442914342],["10","32",0.01385146849],["10","32",0.01327847187],["10","32",0.01271241447],["10","32",0.012155486],["10","32",0.0116097997],["10","32",0.01107738747],["10","32",0.01056019516],["10","32",0.0100600783],["10","32",0.0095787981],["10","32",0.009118017812],["10","32",0.008679299399],["10","32",0.008264100576],["10","32",0.007873772188],["10","32",0.007509555935],["10","32",0.00717258246],["10","32",0.006863869777],["10","32",0.006584322062],["10","32",0.006334728779],["10","32",0.006115764174],["10","32",0.005927987098],["00","22",0.005771841169],["00","22",0.005647655284],["00","22",0.00555564444],["00","22",0.005495910884],["00","22",0.005468445585],["00","22",0.00547312999],["00","22",0.005509738094],["00","22",0.005792736142],["00","22",0.00671421696],["00","22",0.007633618435],["00","22",0.008548971664],["00","22",0.00945835244],["00","22",0.01035988556],["00","22",0.01125174887],["00","22",0.01213217712],["00","22",0.01299946556],["00","22",0.01385197325],["00","22",0.01468812624],["00","22",0.01550642034],["00","22",0.01630542375],["00","22",0.01708377941],["00","22",0.01784020702],["00","22",0.01857350492],["00","22",0.01928255155],["00","22",0.01996630684],["00","22",0.02062381316],["00","22",0.02125419611],["00","22",0.02185666506],["00","22",0.02243051337],["00","22",0.02297511847],["00","22",0.02348994157],["00","22",0.02397452724],["00","22",0.0244285027],["00","22",0.02485157692],["00","22",0.02524353947],["00","22",0.02560425919],["00","22",0.02593368264],["00","22",0.0262318324],["00","22",0.0264988051],["00","22",0.02673476937],["00","22",0.02693996357],["00","22",0.0271146934],["00","22",0.02725932932],["00","22",0.0273743039],["00","22",0.02746010899],["00","22",0.02751729282],["00","22",0.02754645699],["00","22",0.02754825335],["00","22",0.02752338082],["00","22",0.02747258215],["00","22",0.02739664062],["00","22",0.02729637671],["00","22",0.02717264467],["00","22",0.02702632917],["00","22",0.02685834189],["00","22",0.02666961807],["00","22",0.02646111314],["00","22",0.02623379935],["00","22",0.02598866239],["00","22",0.02572669813],["00","22",0.0254489093],["00","22",0.02515630234],["00","22",0.02484988427],["00","22",0.02453065959],["00","22",0.02419962738],["00","22",0.02385777835],["00","22",0.02350609211],["00","22",0.02314553446],["00","22",0.02287554674],["00","22",0.02263726566],["00","22",0.0223732736],["00","22",0.02208414114],["00","22",0.02177049105],["00","22",0.02143299562],["00","22",0.02107237401],["00","22",0.02068938941],["00","22",0.02028484616],["00","22",0.01985958683],["00","22",0.01941448919],["00","22",0.01895046316],["00","22",0.0184684477],["00","22",0.01796940771],["00","22",0.0174543309],["00","22",0.01692422459],["00","22",0.01648246002],["00","22",0.01609891139],["00","22",0.0157195919],["00","22",0.01534483018],["00","22",0.01497491583],["00","22",0.0146100998],["00","22",0.01425059481],["00","22",0.01389657598],["01","23",0.01354818151],["01","23",0.01320551353],["01","23",0.01286863901],["01","23",0.01253759079],["01","23",0.0122123687],["01","23",0.01189294081],["01","23",0.01157924466],["01","23",0.01127118871],["01","23",0.01096865377],["01","23",0.01067149447],["01","23",0.0103795409],["01","23",0.01009260017],["01","23",0.009810458132],["01","23",0.009532881062],["01","23",0.009259617406],["01","23",0.008990399537],["01","23",0.008724945552],["01","23",0.008462961058],["01","23",0.008204140984],["01","23",0.007948171364],["01","23",0.007694731147],["01","23",0.007443493962],["01","23",0.007194129888],["01","23",0.006946307189],["01","23",0.006699694007],["01","23",0.006453960042],["01","23",0.006208778169],["01","23",0.005963826028],["01","23",0.005718787541],["01","23",0.005473354398],["01","23",0.005227623136],["01","23",0.005636199479],["01","23",0.006031792211],["01","23",0.006414421665],["01","23",0.006784140488],["01","23",0.007141032361],["01","23",0.007485210661],["01","23",0.007816817078],["01","23",0.008136020132],["01","23",0.008443013685],["01","23",0.008738015386],["01","23",0.009021265069],["11","33",0.009293023142],["11","33",0.009553568947],["11","33",0.009803199077],["11","33",0.01004222571],["11","33",0.01027097492],["11","33",0.01048978499],["11","33",0.01069900473],["11","33",0.01089899182],["11","33",0.01109011115],["11","33",0.01127273316],["11","33",0.01144723231],["11","33",0.01161398543],["11","33",0.01177337024],["11","33",0.01192576382],["11","33",0.01207154122],["11","33",0.012211074],["11","33",0.01234472893],["11","33",0.01247286671],["11","33",0.01259584073],["11","33",0.01271399594],["11","33",0.01282766771],["11","33",0.01293718086],["11","33",0.0130428487],["11","33",0.01314497213],["11","33",0.01324383887],["11","33",0.01333972271],["11","33",0.01343288287],["11","33",0.01352356345],["11","33",0.01361199289],["11","33",0.01369838361],["11","33",0.01378293162],["11","33",0.0138658163],["11","33",0.01394720021],["11","33",0.01402722894],["11","33",0.01410603113],["11","33",0.01418371847],["11","33",0.01426038582],["11","33",0.01433611139],["11","33",0.01441095696],["11","33",0.01448496821],["11","33",0.01455817508],["11","33",0.01463059216],["11","33",0.01470221923],["11","33",0.01477304173],["11","33",0.01484303137],["11","33",0.01491214677],["11","33",0.01498033407],["11","33",0.0150475277],["11","33",0.01511365107],["11","33",0.01517861735],["11","33",0.01524233028],["11","33",0.01530468498],["11","33",0.01536556877],["11","33",0.01542486207],["11","33",0.01548243921],["11","33",0.01553816933],["11","33",0.01559191726],["11","33",0.01564354437],["11","33",0.0156929095],["11","33",0.01573986975],["11","33",0.0157842814],["11","33",0.0158260007],["11","33",0.01586488475],["11","33",0.01590079227],["11","33",0.01593358438],["11","33",0.01596312537],["11","33",0.01598928342],["11","33",0.0160119313],["11","33",0.01603094703],["11","33",0.01604621451],["11","33",0.01605762411],["11","33",0.01606507322],["11","33",0.01606846674],["11","33",0.01606771758],["11","33",0.01606274705],["11","33",0.01605348527],["11","33",0.01603987145],["11","33",0.01602185423],["11","33",0.01599939189],["11","33",0.01597245254],["11","33",0.01594101426],["11","33",0.01590506521],["11","33",0.01586460366],["11","33",0.01581963801],["11","33",0.01577018673],["11","33",0.01571627828],["11","33",0.01565795096],["11","33",0.01559525277],["11","33",0.01552824115],["10","32",0.01545698273],["10","32",0.01538155305],["10","32",0.01530203623],["10","32",0.01521852455],["10","32",0.01513111811],["10","32",0.01503992436],["10","32",0.01494505764],["10","32",0.01484663869],["10","32",0.01474479415],["10","32",0.01463965599],["10","32",0.014531361],["10","32",0.01442005016],["10","32",0.0143058681],["10","32",0.01418896247],["10","32",0.01406948335],["10","32",0.01394758261],["10","32",0.0138234133],["10","32",0.01369712901],["10","32",0.01356888329],["10","32",0.01343882898],["10","32",0.0133071176],["10","32",0.01317389879],["10","32",0.01303931965],["10","32",0.01290352419],["10","32",0.01276665278],["10","32",0.01262884154],["10","32",0.01249022187],["10","32",0.01238167712],["10","32",0.01233731238],["10","32",0.01229627455],["10","32",0.01225860984],["10","32",0.01222435169],["10","32",0.01219352092],["10","32",0.01216612583],["10","32",0.01214216243],["10","32",0.01212161461],["10","32",0.01210445436],["10","32",0.01209064205],["10","32",0.01208012669],["10","32",0.01207284624],["10","32",0.01206872791],["10","32",0.01206768854],["10","32",0.01206963494],["10","32",0.01207446426],["10","32",0.01208206442],["11","33",0.01209231447],["11","33",0.01210508503],["11","33",0.01212023876],["11","33",0.01213763072],["11","33",0.01215710891],["11","33",0.01217851466],["11","33",0.01220168313],["11","33",0.01222644373],["11","33",0.01225262066],["11","33",0.0122800333],["11","33",0.01230849673],["11","33",0.01233782218],["11","33",0.01236781749],["11","33",0.01239828756],["11","33",0.01242903486],["11","33",0.01245985978],["11","33",0.01249056116],["11","33",0.01252093667],["11","33",0.01255078326],["11","33",0.01257989755],["11","33",0.01260807625],["11","33",0.01263511655],["11","33",0.01266081647],["11","33",0.01268497526],["11","33",0.01270739373],["11","33",0.01272787459],["11","33",0.01274622278],["11","33",0.01276224577],["11","33",0.01277575385],["11","33",0.01278656042],["11","33",0.01279448225],["11","33",0.01279933969],["11","33",0.01280095698],["11","33",0.01279916239],["11","33",0.01279378845],["11","33",0.01278467215],["11","33",0.01277165508],["11","33",0.0127545836],["11","33",0.01273330901],["11","33",0.01270768761],["11","33",0.01267758087],["11","33",0.01264285553],["11","33",0.01260338362],["11","33",0.01255904264],["11","33",0.01250971551],["11","33",0.01245529073],["11","33",0.01239566231],["11","33",0.0123307299],["11","33",0.01226039874],["11","33",0.0121845797],["11","33",0.01210318929],["11","33",0.01201614962],["11","33",0.01192338842],["11","33",0.01182483901],["11","33",0.01172044028],["11","33",0.01161013663],["11","33",0.01149387799],["11","33",0.0113716197],["11","33",0.01124332256],["11","33",0.0111089527],["11","33",0.01096848158]],"presets":{"1800":{"379":["00","22",0.0150097996509],"381":["11","33",0.0150097996509]},"1870":{"379":["03","21",0.0275234975163],"381":["11","33",0.0275234975163]},"1935":{"379":["00","22",0.00744298679649],"381":["11","33",0.00744298679649]},"2000":{"379":["00","22",0.0148430221343],"381":["11","33",0.0148430221343]}}};
+const get=id=>document.getElementById(id);
+const delay=get('delay'), interval=get('interval'), buttons=Array.from(document.querySelectorAll('[data-ms]'));
+const names={'32':'Swap','23':'Keep','22':'Both 2','33':'Both 3'};
+const segments=records.bands.map(([start,end,key])=>{
+    const mark=document.createElement('i');
+    mark.className='s'+key;
+    mark.style.flex=String(end-start+1);
+    get('bands').appendChild(mark);
+    return {start,end,key,mark};
+});
+function draw(){
+    const ms=Number(delay.value), variants=records.presets[ms];
+    if(!variants) interval.value='380';
+    interval.disabled=!variants;
+    const dt=Number(interval.value);
+    const band=segments.find(seg=>ms>=seg.start && ms<=seg.end);
+    for(const s of segments)s.mark.classList.toggle('active',s===band);
+    get('cursor').style.left=(ms-1700)/4.5+'%';
+    const [mid,pair,tilt]=dt===380?records.nominal[ms-1700]:variants[dt];
+    for(const [index,row] of ['a','b'].entries()){
+        const sequence=[2+index,0,mid[index],pair[index]];
+        sequence.forEach((q,j)=>{
+            const el=get(row+j);
+            el.textContent=q;
+            el.style.setProperty('--phase',(q*90)+'deg');
+        });
+    }
+    get('outcome').textContent=names[pair]||('Phases '+pair[0]+' and '+pair[1]);
+    get('time').textContent=ms.toLocaleString('en-US')+' ms';
+    get('error').textContent='Largest deviation from zero at pause end · '+Number(tilt).toFixed(5)+'°';
+    for(const btn of buttons) btn.setAttribute('aria-pressed',String(Number(btn.dataset.ms)===ms));
+    get('notice').textContent=ms===2090?'At 2,090 ms the finer integration step gives Swap.':
+        !variants?'The interval test is available at the four presets. Moving the slider restores 380 ms.':
+        dt===380?'Try 379 or 381 ms to test timing sensitivity. The strip shows the 380 ms scan.':
+        'Showing a recorded timing variation. The strip and presets still refer to 380 ms.';
+}
+delay.oninput=()=>{interval.value='380';draw();};
+interval.onchange=draw;
+for(const btn of buttons)btn.onclick=()=>{delay.value=btn.dataset.ms;interval.value='380';draw();};
+draw();
+</script>
+</body>
+</html>

@@ -21,13 +21,21 @@ This separate experiment uses a rotating chain. The Spin and Pressure projection
 
 [Read the method and limits](experiments/pulse-order/README.md) · [Fixed protocol](experiments/pulse-order/PROTOCOL.md) · [Grid](experiments/pulse-order/results/grid.csv) · [Decoder trials](experiments/pulse-order/results/trials.csv)
 
+## [Through zero · 24 rotors](through-zero.html)
+
+Two histories reach the same rounded reading on the final link. With the same three pulse blocks, changing only the pause can preserve the two starting phases, exchange them, or send both to phase 2 or both to phase 3. The display replays 451 measured delays in the simulation. Open **Through zero** from either lab, online or offline.
+
+**Try the failure case.** At 1,935 ms, the original pair survives. Change the middle interval of the second block by just 1 ms in either direction and the pair merges. All 128 nominal three-operation runs matched their predictions. Only 9 of 27 timing variants in the second block kept the pair at that preset.
+
+[Study guide and reproducibility](experiments/through-zero/README.md) · [Continuous histories](experiments/through-zero/continuous/README.md) · [Choice](experiments/through-zero/choice/README.md) · [Through zero](experiments/through-zero/hold/README.md)
+
 ## Where the model came from
 
 Marek Paweł Bargiel began with a point. When he called it a *starting* point, the mark acquired a before and an after. His question for Generativity is what can survive that interval and change what comes next. This repository gives the question a drawing you can touch and a written record you can challenge.
 
 ## Run it offline
 
-[Download the offline simulator (ZIP)](https://s1mb4-clfs.github.io/lumix-generativity/lumix-spin-and-pressure.zip), extract both files together, and open **index.html** in a browser. Choose **Pulse order · 24 rotors** for the new lab. Both simulations work offline. Anyone can use or pass on this copy.
+[Download the offline simulator (ZIP)](https://s1mb4-clfs.github.io/lumix-generativity/lumix-spin-and-pressure.zip), extract all three files together, and open **index.html** in a browser. Choose **Pulse order · 24 rotors** for the live chain or **Through zero** for the recorded delay scan. All three pages work offline. Anyone can use or pass on this copy.
 
 Repository members can also [download the research edition](https://github.com/S1MB4-CLFS/lumix-generativity/archive/refs/heads/main.zip), which includes the named chain, evidence notes, and illustrated account.
 
@@ -47,6 +55,6 @@ Repository members can also [download the research edition](https://github.com/S
 | [What the tests tell us](docs/Evidence-and-open-questions.md) | What the notebook trials found, what an imitator could copy, and what would count as evidence of inherited judgment. |
 | [Offline controls and original images](docs/Offline-guide.md) | Phone and keyboard controls, the meaning of the readouts, and how to pass the projection to someone else. The original plates are in [figures](figures/). |
 
-The work belongs to **Generativity**, the third part of the *Spine of Becoming*. The sequence runs Alignment → Communion → Generativity → Resonance. Marek originated the framework and directs its development. Simba helped document it and implement the projection. Historical review also involved Gemini. The original account covers the research through **5 December 2026**. The pulse-order experiment was added on **15 December 2026**.
+The work belongs to **Generativity**, the third part of the *Spine of Becoming*. The sequence runs Alignment → Communion → Generativity → Resonance. Marek originated the framework and directs its development. Simba helped document it and implement the projection. Historical review also involved Gemini. The original account covers the research through **5 December 2026**. The pulse-order experiment was added on **15 December 2026**. The three follow-up studies are dated **16 December 2026**.
 
-To check an extracted copy with Python 3, run `python3 tools/verify.py` from the repository root. Run `node tools/verify_order.cjs` to exercise the order lab and its controls. After editing the three research chapters in `docs/`, run `python3 tools/refresh_reader.py` with Pandoc installed to refresh their text in the live README. The browser application itself has no build step.
+To check an extracted copy with Python 3, run `python3 tools/verify.py` from the repository root. Run `node tools/verify_order.cjs` to exercise the order lab and its controls. Run `node tools/verify_zero.cjs` to check the delay controls against the simulation records. After editing the three research chapters in `docs/`, run `python3 tools/refresh_reader.py` with Pandoc installed to refresh their text in the live README. The browser application itself has no build step.

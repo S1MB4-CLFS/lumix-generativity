@@ -86,20 +86,31 @@ def check_order():
     page.close()
     check_policy(page)
     require("index.html#lumix-projection" in page.resources, "Missing return to Spin and pressure.")
-    require(all(url.startswith("data:") or url == "index.html#lumix-projection" or
+    require(all(url.startswith("data:") or url in ("index.html#lumix-projection", "through-zero.html") or
                 (url.startswith("#") and url[1:] in page.anchors) for url in page.resources),
             "Unexpected pulse-order resource.")
     require(page.modes == ["0", "1", "2"], "Expected the original link and both probe controls.")
+    zero = ROOT / "through-zero.html"
+    require("through-zero.html" in page.resources, "Missing link to the delay replay.")
+    replay = Page()
+    replay.feed(zero.read_text(encoding="utf-8"))
+    replay.close()
+    check_policy(replay)
+    require(set(replay.resources) == {"data:,", "index.html#lumix-projection", "pulse-order.html"},
+            "Check replay navigation and external resources.")
     with TemporaryDirectory() as tmp:
         out = Path(tmp) / "index.html"
         subprocess.run([sys.executable, str(ROOT / "tools/export_public_model.py"),
                         str(out), "--with-download"], check=True)
         require((out.parent / lab.name).read_bytes() == lab.read_bytes(), "Stale public order lab.")
         require('href="pulse-order.html"' in out.read_text(encoding="utf-8"), "Missing lab in export.")
+        require((out.parent / zero.name).read_bytes() == zero.read_bytes(), "Stale delay replay.")
         with ZipFile(out.with_name("lumix-spin-and-pressure.zip")) as archive:
             require(archive.read(lab.name) == lab.read_bytes(), "Offline lab differs from source.")
+            require(archive.read(zero.name) == zero.read_bytes(), "Offline delay replay differs.")
             offline = archive.read("index.html").decode()
-            require('href="pulse-order.html"' in offline and "How_we_reached_this.pdf" not in offline
+            require('href="pulse-order.html"' in offline and 'href="through-zero.html"' in offline
+                    and "How_we_reached_this.pdf" not in offline
                     and "lumix-spin-and-pressure.zip" not in offline, "Broken offline navigation.")
 
 
@@ -115,7 +126,9 @@ def check_page():
     require(page.speed_limits == {"lx-a": ("0", "1000000"), "lx-b": ("0", "1000000")},
             "Both exact RPM controls must span the full range.")
     require(page.resources.count("pulse-order.html") == 1, "Expected one link to Pulse order.")
-    require(all(url.startswith(("data:", "#")) or url == "pulse-order.html" for url in page.resources),
+    require(page.resources.count("through-zero.html") == 1, "Expected one link to Through zero.")
+    require(all(url.startswith(("data:", "#")) or url in ("pulse-order.html", "through-zero.html")
+                for url in page.resources),
             "The page contains a resource reference outside itself.")
     require(all(url[1:] in page.anchors for url in page.resources if url.startswith("#")),
             "A link to a section on the live README is broken.")
@@ -157,4 +170,4 @@ if __name__ == "__main__":
     check_page()
     check_geometry()
     check_order()
-    print("OK: both labs, original plates, geometry, offline policies and the two-page ZIP.")
+    print("OK: three labs, original plates, geometry, offline policies and the three-page ZIP.")

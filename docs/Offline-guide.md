@@ -4,9 +4,9 @@ A Generativity projection by Marek Paweł Bargiel, developed with Simba. 5 Decem
 
 ## Open it
 
-Extract both HTML files to the same folder and open **index.html** in a browser. On Android, extract it in Files or My Files, then open the extracted page with a browser. A messaging app or file preview may show only a still. The simulation runs locally, including in airplane mode. It uses no account, internet connection, device permissions, or installation.
+Extract all three HTML files to the same folder and open **index.html** in a browser. On Android, extract it in Files or My Files, then open the extracted page with a browser. A messaging app or file preview may show only a still. The simulation runs locally, including in airplane mode. It uses no account, internet connection, device permissions, or installation.
 
-**index.html** contains the three original drawings, the working simulation, and Marek’s explanation. The public offline ZIP also contains **pulse-order.html**, a separate 24-rotor experiment. Each page includes its own simulation code. The research repository also includes the illustrated PDF, separate figures, and the full research chapters.
+**index.html** contains the three original drawings, the working simulation, and Marek’s explanation. The public offline ZIP also contains **pulse-order.html**, a separate 24-rotor experiment. **through-zero.html** replays recorded runs of that model. The data and controls are embedded in the page. The research repository also includes the illustrated PDF, separate figures, and the full research chapters.
 
 ## See what Marek means
 
@@ -30,6 +30,14 @@ Select **Pulse order · 24 rotors** at the top of the page. Each run sends four 
 2. Choose **Modified · weak probe**, then **Modified · stronger probe**. The stronger probe makes the difference visible at rotor 1. The modification stays in place from the start of each run.
 3. Return to **Original link** and select **1.75**. Both marks now finish together. The presets are dimensionless brake strengths.
 4. **Recorded tests** shows results from the fixed study. Adjusting the controls only reruns the two live simulations. **Spin and pressure** returns to the original drawings.
+
+## Through zero · 24 rotors
+
+Open **Through zero** from either lab. Read each row from left to right. Phases 2 and 3 are the two starting positions. Both indicators round to 0 at the end of the first pause. Compare their final positions.
+
+- Move the pause slider in 1 ms steps to examine all 451 recorded delays. The colored strip marks ranges of identical outcomes.
+- Use a preset to select a tested pause. At **Keep**, change the middle interval of block 2 from 380 ms to 379 or 381 ms. The end positions merge. Away from the four presets, only the nominal timing was tested.
+- The inset shows the largest angular deviation from the local zero. Rounding an angle to zero can hide motion elsewhere in the chain.
 
 ## The record
 

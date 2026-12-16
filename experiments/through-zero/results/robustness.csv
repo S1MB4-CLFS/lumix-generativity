@@ -1,0 +1,9 @@
+group,trials,split,split_keep,split_merge,split_keep_merge
+fixed_timing_1ms,48,45,45,41,41
+fixed_timing_5ms,48,39,39,19,19
+independent_1ms_nh1,128,111,94,84,82
+independent_1ms_nh2,128,111,94,84,82
+independent_5ms_nh1,128,100,68,45,35
+independent_5ms_nh2,128,100,68,45,35
+strength_0.1pct,48,47,47,45,45
+strength_1pct,48,26,26,14,14

@@ -1,0 +1,5 @@
+Prediction before running
+At the previously tested brake value 1.534, command R should bring the two histories to phase zero. The two histories will produce different drive torque while undergoing this common action, even though the settled states will be equivalent to later motor probes. Test whether the useful distinction can be accessed in two ways.
+1. Within the model, vary how soon an identical next command is issued after R. Is there a window when both marks indicate zero but the same later input leaves them stably distinct, and can this recover the pair of starting phases without monitoring either run?
+2. Across a long pause, let a controller store a single bit from torque during R, with no added probe, and try to return to the former phase using R or F at 1.700. Compare against fixed choices, swapped labels, and readout only after settling.
+The timing search is exploratory. Record controls, integration refinement and timing sensitivity separately.
