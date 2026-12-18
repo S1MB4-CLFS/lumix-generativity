@@ -1,4 +1,4 @@
-"""Export the public projection and both rotor labs, with an optional offline ZIP."""
+"""Export the public projection and three rotor labs, with an optional offline ZIP."""
 from argparse import ArgumentParser
 from html.parser import HTMLParser
 from pathlib import Path
@@ -51,7 +51,7 @@ if __name__ == "__main__":
                         help="Include an offline ZIP next to the page and link it from the navigation.")
     args = parser.parse_args()
     source_path = ROOT / "index.html"
-    labs = [ROOT / "pulse-order.html", ROOT / "through-zero.html"]
+    labs = [ROOT / "pulse-order.html", ROOT / "through-zero.html", ROOT / "let-go.html"]
     lab_outputs = [args.output.with_name(lab.name) for lab in labs]
     if args.output.resolve() in {source_path, *labs, *(p.resolve() for p in lab_outputs)}:
         parser.error("Choose an export path separate from the full research edition.")
@@ -64,7 +64,7 @@ if __name__ == "__main__":
         archive = args.output.with_name(ARCHIVE_NAME)
         if archive.resolve() == args.output.resolve():
             parser.error("The HTML output and the offline ZIP need separate filenames.")
-        # Relative links keep all three documents usable in the extracted folder.
+        # Relative links keep all four documents usable in the extracted folder.
         # Only the web copy needs the link to download it.
         nav_end = '<a href="#project-notes">Project notes</a></nav>'
         if page.count(nav_end) != 1:

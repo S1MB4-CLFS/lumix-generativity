@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; connect-src 'none'; form-action 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-fZcp/W6AG+Byzj2SYCe+/Mvn7xDcgBWjDHKDzD4Nakk='">
+<link rel="icon" href="data:,">
+<title>What remains possible? · LUMIX</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#08121e;--mint:#91efda;--blue:#83ceff;--amber:#ffbc85;--text:#f0f6ff;--sub:#b1c3d9;--line:#2b4057;--panel:#101e2f;--mono:ui-monospace,"Cascadia Mono",monospace}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(100% - 40px,1030px);margin:auto;padding:20px 0 32px}
+header,nav,.row,.strip,.key,.ends,footer,.logo,.routes{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding-bottom:16px;border-bottom:1px solid var(--line)}
+a{color:var(--sub);font-size:14px;text-decoration:none}
+a:hover,button.link:hover{text-decoration:underline;text-underline-offset:4px}
+.logo{color:var(--text);font-weight:680;letter-spacing:.16em;font-size:16px}
+.logo svg{color:var(--mint)}
+nav{gap:0}nav a+a{margin-left:22px}.logo{gap:0}.logo svg{margin-right:9px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,5.3vw,52px);letter-spacing:-.053em;line-height:1.12;margin:24px 0 9px;font-weight:620}
+h2{font-size:18px;letter-spacing:-.02em;font-weight:610}
+p{color:var(--sub)}
+.lead{font-size:16px;max-width:90ch}
+button,select,input{font:inherit;color:var(--text)}
+button,select,input[type=number]{background:#182c41;border:1px solid #38516a;border-radius:9px;padding:7px 10px;min-height:42px;font-size:14px;font-weight:550;cursor:pointer}
+button:hover,select:hover{border-color:var(--mint)}
+button:disabled{cursor:wait;opacity:.65}
+button[aria-pressed=true]{border-color:var(--mint);color:var(--mint);background:#163637}
+button.link{border:none;background:none;min-height:32px;color:var(--mint);padding:4px 0;font-size:13px}
+button.primary{color:#082728;background:var(--mint);width:100%;min-height:48px;font-size:16px;font-weight:700;margin-top:9px}
+button.primary:hover{background:#b2fbe8}
+input[type=range]{height:32px;margin:0;width:100%;cursor:pointer;accent-color:var(--mint);display:block}
+:focus-visible{outline:3px solid #ffd17c;outline-offset:3px}
+[hidden]{display:none!important}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:22px 0 13px}
+.modes button{font-size:16px;min-height:48px;letter-spacing:-.01em}
+.modes span,.strip,.ends{font:12px var(--mono);letter-spacing:.04em}
+.modes span{margin-right:7px;opacity:.82}
+#intro{margin:0 0 15px;color:#deeaf7}
+.workbench{display:grid;grid-template-columns:minmax(0,1.96fr) minmax(300px,1fr);gap:14px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;min-width:0;padding:20px}
+.instrument{background:radial-gradient(ellipse at 22% 45%,#102b44,transparent 54%),radial-gradient(ellipse at 80% 45%,#2a2427,transparent 48%),#0b1928;display:flex;flex-direction:column;justify-content:space-between}
+.strip{color:var(--mint);min-height:24px;flex-wrap:wrap}
+#condition{text-transform:uppercase}#clock{color:var(--text);font-size:15px}
+.dials{display:grid;grid-template-columns:1fr 1fr;margin:9px 0 0;text-align:center}
+.a{color:var(--blue)}
+.b{color:var(--amber)}
+.dials>div{min-width:0}
+.dials h2{font-size:17px}
+.dials small{font-size:13px;font-weight:450;color:var(--sub);margin-left:5px;letter-spacing:0}
+.dials svg{width:min(100%,270px);display:block;margin:8px auto}
+.dials svg text{text-anchor:middle;fill:currentColor}
+.routes span+span{margin-left:6px}.routes{gap:0;justify-content:center;font:14px var(--mono)}
+.routes span{background:#070f1b88;border:1px solid #ffffff22;padding:6px 10px;border-radius:8px}
+.routes b{color:var(--text);font-size:17px}
+.key{justify-content:center;flex-wrap:wrap;gap:0;color:var(--sub);font-size:13px;margin:12px 0}
+.key span{margin:1px 7px}.transport{display:grid;align-items:center;grid-template-columns:78px 1fr auto;gap:15px;border-top:1px solid var(--line);padding-top:10px}
+.ends{font-size:11px;color:var(--sub);letter-spacing:0}
+.controls{display:grid;grid-template-rows:auto auto auto auto auto auto 1fr;align-items:center;gap:10px}
+.controls label,.action p,.note{color:var(--sub);font-size:14px}
+select,input[type=number]{width:112px;color:var(--text);font-variant-numeric:tabular-nums}
+input[type=number]{font-family:var(--mono);cursor:text}
+#force{margin-top:-8px}
+#presets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:-4px 0 5px}
+#presets button{font:13px var(--mono);padding:6px}
+.action{border-top:1px solid var(--line);padding-top:12px;margin-top:auto}
+#ask{display:block;color:var(--text)}
+#guess{width:100%;margin-top:8px}
+#try{margin-top:9px}
+.findings{grid-column:1/-1}
+.findings .row{flex-wrap:wrap}
+#headline{font-size:21px}
+#badges{display:flex}#badges b+b{margin-left:5px}
+#badges b{border:1px solid var(--line);border-radius:50%;width:30px;line-height:28px;text-align:center;font-family:var(--mono);font-weight:470;color:#869eb4}
+#badges .lit{color:#082728;background:var(--mint);border-color:var(--mint)}
+.findings p{margin-top:6px}
+#feedback{color:var(--mint)}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px;margin:13px 0 8px}
+th,td{padding:8px;border-bottom:1px solid var(--line)}
+thead th{font-size:13px;color:var(--sub);font-weight:470}
+tbody td{font-family:var(--mono)}
+td.plus{color:var(--mint)}
+td.minus{color:#ffc5ab}
+td:first-child,th:first-child{padding-left:0}
+details{margin-top:14px;border-top:1px solid var(--line);padding:7px 2px}
+summary{padding:9px 0;font-size:16px;cursor:pointer;font-weight:600}
+details p{max-width:82ch;margin:4px 0 12px}
+details .row{max-width:350px;margin-bottom:14px}
+footer{margin-top:16px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;flex-wrap:wrap;color:var(--sub)}
+@media(max-width:810px){
+ main{width:min(100% - 28px,665px);padding-top:14px}
+ .workbench{grid-template-columns:1fr;gap:10px}
+ .box{padding:16px}
+ .controls{grid-template-columns:1fr 1fr;grid-template-rows:auto;column-gap:16px}
+ .controls>:not(#linkRow):not(.row),.controls .load,.controls>div:first-child{grid-column:1/-1}
+ #presets{grid-template-columns:repeat(6,1fr)}
+ .action{display:grid;grid-template-columns:1fr 1fr;gap:7px;order:-1;border-top:none;border-bottom:1px solid var(--line);padding:0 0 12px}
+ #ask,#try{grid-column:1/-1}
+ #guess,.action button.primary{margin:0}
+ #ask[hidden]~button{grid-column:1/-1}
+ .modes button{font-size:14px}
+}
+@media(max-width:580px){
+ body{font-size:14px}
+ main{width:calc(100% - 22px)}
+ nav a+a{margin-left:12px}nav{gap:0;flex-wrap:wrap;justify-content:flex-end}
+ nav a{font-size:12px}
+ nav a:first-child{display:none}
+ .logo{font-size:14px}.logo svg{margin-right:6px}
+ h1{margin-top:17px}
+ .lead{font-size:14px}
+ .modes{margin:15px 0 10px;gap:4px;grid-template-columns:.86fr 1.2fr 1.08fr}
+ .modes button{padding:4px 1px;font-size:clamp(11px,3.35vw,14px);min-height:44px}
+ .modes span{display:none}
+ #intro{margin:0 3px 11px;font-size:13px}
+ .box{padding:12px;border-radius:14px}
+ .strip{font-size:10px;gap:5px;letter-spacing:0}
+ #clock{font-size:13px}
+ .dials h2{font-size:15px}
+ .dials small{font-size:11px;margin-left:1px}
+ .dials svg{margin:5px auto}
+ .routes{font-size:12px;gap:4px}
+ .routes span{padding:4px 6px}
+ .routes b{font-size:14px}
+ .key span{margin:1px 4px}.key{font-size:11px;margin:10px 0}
+ .transport{grid-template-columns:66px 1fr auto;gap:9px;padding-top:6px}
+ .transport button{padding:5px}
+ .controls{grid-template-columns:1fr 1fr;gap:9px}
+ #presets{grid-template-columns:repeat(3,1fr)}
+ .controls .row:not(.load):not(:first-child){display:grid;gap:5px}
+ .controls select{width:100%}.controls #timing.single{grid-column:1/-1;display:flex}#timing.single select{width:112px}
+ .controls label,.note{font-size:13px}
+ #guess{padding:6px 3px;font-size:13px}
+ .action button.primary{font-size:14px;padding:5px}
+ .findings h2{font-size:17px!important}
+ th,td,thead th{font-size:12px;padding:7px 3px}
+ tbody td{font-size:11px}
+}
+@media(max-width:365px){
+ .action{grid-template-columns:1fr}
+ .logo{letter-spacing:.04em}
+ .key span{margin:1px 2px}
+ .controls label{font-size:12px}
+ th,td,thead th{font-size:10px}
+}
+
+</style>
+</head>
+<body>
+<main>
+<header>
+<a class="logo" href="index.html#lumix-projection"><svg width="31" height="31" viewBox="-16 -16 32 32" fill="none" stroke="currentColor" aria-hidden="true"><circle r="15"/><path d="M0 -15L15 0 0 15 -15 0Z"/><circle r="10.6"/><path d="M-7.5 -7.5H7.5V7.5H-7.5Z"/><circle r="3" fill="currentColor"/></svg>LUMIX</a>
+<nav aria-label="Other experiments"><a href="index.html#lumix-projection">Spin and pressure</a><a href="pulse-order.html">Pulse order</a><a href="through-zero.html">Through zero</a></nav>
+</header>
+<h1>What remains possible?</h1>
+<p class="lead">Two 24-rotor chains start a quarter turn apart at their last link. Try both pulse orders, then let go.</p>
+<div class="modes" role="group" aria-label="Experiment">
+<button data-mode="0" aria-pressed="true"><span>01</span> Potential</button>
+<button data-mode="1" aria-pressed="false"><span>02</span> Independence</button>
+<button data-mode="2" aria-pressed="false"><span>03</span> Generativity</button>
+</div>
+<p id="intro"></p>
+<div class="workbench">
+<section class="instrument box" aria-label="Phase dials">
+<div class="strip"><span id="condition"></span><span id="clock"></span></div>
+<div class="dials">
+<div class="a">
+<h2>Chain A <small>starts at 2</small></h2>
+<svg viewBox="-116 -116 232 232" id="dial0" aria-hidden="true"></svg>
+<div class="routes"><span>● F <b id="v0"></b></span><span>◆ R <b id="v2"></b></span></div>
+</div>
+<div class="b">
+<h2>Chain B <small>starts at 3</small></h2>
+<svg viewBox="-116 -116 232 232" id="dial1" aria-hidden="true"></svg>
+<div class="routes"><span>● F <b id="v1"></b></span><span>◆ R <b id="v3"></b></span></div>
+</div>
+</div>
+<div class="key"><span>● F &nbsp; Forward</span><span>◆ R &nbsp; Reverse</span><span>– &nbsp; No hold yet</span></div>
+<div class="transport">
+<button id="play">Replay</button>
+<div><input type="range" id="time" min="0" max="12000" step="1" value="12000" aria-label="Time since last brake pulse in milliseconds">
+<div class="ends"><span>Release</span><span>6 s</span><span>12 s</span></div></div>
+<button id="end">End</button>
+</div>
+</section>
+<section class="controls box" aria-label="Run settings">
+<div class="row"><h2>Pulse settings</h2><button id="reset" class="link">Reset</button></div>
+<div class="row load"><label for="strength">Brake strength</label><input id="strength" title="Enter a value from 1.4 to 1.8" type="number" inputmode="decimal" min="1.4" max="1.8" step=".00001" value="1.52800"></div>
+<p class="note" id="invalid" role="alert" hidden>Use a strength from 1.4 to 1.8. The previous value is still active.</p>
+<input type="range" id="force" aria-label="Brake strength slider" min="140000" max="180000" value="152800">
+<div id="presets" role="group" aria-label="Strength presets">
+<button data-b="1.528">1.528</button><button data-b="1.52925">1.52925</button><button data-b="1.530">1.530</button><button data-b="1.535">1.535</button><button data-b="1.580">1.580</button><button data-b="1.700">1.700</button>
+</div>
+<div class="row" id="timing"><label for="gap">Middle interval</label><select id="gap"><option value="379">379 ms</option><option selected value="380">380 ms</option><option value="381">381 ms</option></select></div>
+<div class="row" id="linkRow"><label for="bridge">Temporary link</label><select id="bridge">
+<option value="0">Off</option><option value=".1">0.1 ×</option><option selected value=".5">0.5 ×</option><option value="1">1 ×</option><option value="2">2 ×</option></select></div>
+<div class="action">
+<label id="ask" for="guess"></label>
+<select id="guess"><option value="">Predict if you like</option><option value="1">More phases</option><option value="0">Same count</option><option value="-1">Fewer phases</option></select>
+<button class="primary" id="next"></button>
+<p id="try"></p>
+</div>
+</section>
+<section class="findings box" aria-label="Held phase results">
+<div class="row"><h2 id="headline"></h2><span id="badges"></span></div>
+<p id="finding"></p><p id="feedback" hidden></p>
+<div id="matrix"></div>
+<p class="note" id="speed"></p>
+</section>
+</div>
+<div role="status" class="sr" id="live"></div>
+<noscript>This simulation needs JavaScript. It runs entirely in your browser.</noscript>
+<details open>
+<summary>Reading the marks</summary>
+<p>Each dial tracks the angle of rotor 24 relative to 23. Clockwise lag marks 0, 1, 2 or 3 quarter turns. A full turn returns the mark to its starting position. The circle and diamond show two separate runs from the same starting state. The middle number counts distinct held phases on that chain.</p>
+<p>A phase counts as <strong>held</strong> when the last link stays within ±0.05 quarter turn (4.5°) of the same unwrapped integer for the entire preceding second, sampled every millisecond. A moving mark can cross a number without holding it. Scrub back to see when the marks settle. Replay slows the first 0.4 s, then accelerates. The clock always shows simulated time.</p>
+<p>The combined count pools both chains and both orders. A new phase can appear while another disappears. Even if the count grows, check each chain separately. Here, “possible” covers just these two pulse orders and this observation window.</p>
+</details>
+<details>
+<summary>Method, precision and CSV download</summary>
+<p>Both chains begin aligned at 443 RPM. At strength 1.700, A receives RFFFF and B receives FFFFF, with 12 seconds of motor control after every block. Their final link lags are 94 and 95 quarter turns. Each test copies those full states. No angle is reset.</p>
+<p>F uses four brake pulses of 200 ms with start intervals of 210, 380 and 780 ms. R reverses those intervals. Your middle interval replaces 380 ms in the test only. Both chains receive the same order on each trial. Time zero is the end of pulse four.</p>
+<p><strong>Potential</strong> keeps motor feedback on and removes the brake. <strong>Independence</strong> starts from the identical release states with both motor feedback and braking off. The rotors coast with internal springs and damping. The model has no external drag on the group. A stable relative angle does not require a fixed speed.</p>
+<p><strong>Generativity</strong> connects the two terminal rotors during the command using an initially relaxed, scaled copy of an ordinary link. At release the link, both motors and both brakes switch off. Each chain then evolves alone. Compare with Independence, where there was never a link. The controls match commands and timing. Work and stored energy can differ. A gain here is relative to these controls only.</p>
+<p>All three tests use the phase-sensitive final spring (α = 0.22) in the LUMIX rotor simulation. This is a finite numerical experiment. A local hold says nothing about permanence or the entire chain settling. Settings near a transition can be sensitive to timing and solver step.</p>
+<div class="row"><label for="step">RK4 integration step</label><select id="step"><option value="1">1 ms</option><option value="2">0.5 ms</option><option value="4">0.25 ms</option></select></div>
+<button id="csv">Save all three runs · CSV</button>
+<p class="note">Includes the last link’s unwrapped lag in quarter turns and rotor 24 speed in RPM at 1 ms intervals for all 12 traces. The optional prediction stays on this page.</p>
+</details>
+<footer><span>LUMIX · Generativity · Marek Paweł Bargiel with Simba</span><a id="save" download="let-go.html" href="let-go.html">Save this lab for offline use ↓</a></footer>
+</main>
+<script>
+"use strict";
+// Public LUMIX 24-rotor equations in a rotating frame. A second copy, when
+// present, is connected at rotor 24 only during the four-pulse command.
+const PI=Math.PI, REF=443*PI/30, WAIT=12000, WINDOW=1000, TOL=0.05;
+const lag=(s,i=0)=>(s[i+22]-s[i+23])*2/PI;
+const phase=x=>((Math.round(x)%4)+4)%4;
+function solver(s,steps,bridge=0){
+  const n=s.length,h=.001/steps,rest=bridge?s[23]-s[71]:0;
+  const [tmp,k1,k2,k3,k4]=Array.from({length:5},()=>new Float64Array(n));
+  function rhs(a,o,brake,motor){
+    for(let z=0;z<n;z+=48){
+      o[z+24]=-motor*a[z+24];
+      for(let i=z;i<z+23;i++){
+        const d=a[i]-a[i+1],f=Math.sin(4*d);
+        let t=400*f+4*(a[i+24]-a[i+25]);
+        if(i===z+22){
+          const u=(1-Math.cos(4*d))/2;
+          if(u>.02 && u<.35){
+            const x=PI*(u-.02)/.33,sn=Math.sin(x),k=16/(3*Math.sqrt(3))*sn*sn*sn;
+            t+=400*.22*k*(f*Math.cos(x)*Math.cos(d-PI/6)-.5*.33/(4*PI)*sn*Math.sin(d-PI/6));
+          }
+        }
+        o[i]=a[i+24];o[i+24]-=t;o[i+25]=t;
+      }
+      o[z+23]=a[z+47];
+      o[z+47]-=brake*(REF+a[z+47]);
+    }
+    if(bridge){
+      const t=bridge*(400*Math.sin(4*(a[23]-a[71]-rest))+4*(a[47]-a[95]));
+      o[47]-=t;o[95]+=t;
+    }
+  }
+  return function advance(ms,strength=0,motor=40){
+    const b=strength*400/REF;
+    for(let j=0;j<ms*steps;j++){
+      rhs(s,k1,b,motor);
+      for(let i=0;i<n;i++)tmp[i]=s[i]+h*.5*k1[i];
+      rhs(tmp,k2,b,motor);
+      for(let i=0;i<n;i++)tmp[i]=s[i]+h*.5*k2[i];
+      rhs(tmp,k3,b,motor);
+      for(let i=0;i<n;i++)tmp[i]=s[i]+h*k3[i];
+      rhs(tmp,k4,b,motor);
+      for(let i=0;i<n;i++)s[i]+=h/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]);
+    }
+  };
+}
+function pulse(advance,order,strength,middle){
+  for(const gap of (order==='F'?[210,middle,780]:[780,middle,210])){
+    advance(200,strength);
+    advance(gap-200);
+  }
+  advance(200,strength);
+}
+function prepare(steps){
+  return ['RFFFF','FFFFF'].map(word=>{
+    const state=new Float64Array(48), advance=solver(state,steps);
+    for(const order of word){
+      pulse(advance,order,1.7,380);
+      advance(WAIT);
+    }
+    return state;
+  });
+}
+function command(pair,order,strength,middle,bridge,steps){
+  const s=new Float64Array(96);
+  s.set(pair[0]);s.set(pair[1],48);
+  pulse(solver(s,steps,bridge),order,strength,middle);
+  return [s.slice(0,48),s.slice(48)];
+}
+function follow(state,steps,motor){
+  const s=state.slice(),advance=solver(s,steps),data=new Float64Array(WAIT+1),rpm=new Float64Array(WAIT+1);
+  data[0]=lag(s);rpm[0]=(REF+s[47])*30/PI;
+  for(let ms=1;ms<=WAIT;ms++){
+    advance(1,0,motor);
+    data[ms]=lag(s);rpm[ms]=(REF+s[47])*30/PI;
+  }
+  return {data,rpm};
+}
+function observe(data,ms){
+  const q=data[ms],nearest=Math.round(q);
+  let held=ms>=WINDOW;
+  for(let i=ms;held && i>=ms-WINDOW;i--)held=Math.abs(data[i]-nearest)<=TOL;
+  return {q,held,phase:phase(q)};
+}
+function sample(traces,ms){
+  const rows=traces.map(t=>({...observe(t.data,ms),rpm:t.rpm[ms]}));
+  const all=rows.every(r=>r.held);
+  const set=indices=>[...new Set(indices.filter(i=>rows[i].held).map(i=>rows[i].phase))].sort();
+  return {rows,all,sets:[set([0,2]),set([1,3]),set([0,1,2,3])]};
+}
+function compare(a,b){
+  return b.sets.map((after,i)=>{
+    const before=a.sets[i];
+    return {before,after,added:after.filter(x=>!before.includes(x)),lost:before.filter(x=>!after.includes(x))};
+  });
+}
+// End of numerical model
+const $=id=>document.getElementById(id);
+const text=(id,value)=>{$(id).textContent=value};
+const orders=['F','R'], titles=['Potential','Independence','Generativity'];
+const compact=set=>set.length?set.join(', '):'–';
+const label=number=>number===1?'1 phase':number+' phases';
+const modes=[
+  'With the motors running, which phases can each chain reach? Compare the circle and the diamond on each dial.',
+  'Cut both motors at the last pulse. Do the same marks hold as the chains coast on their own?',
+  'Link the chains during the pulses. Cut the link and the motors together. Does either chain now hold a phase that neither held alone?'
+];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let mode=0, ms=WAIT, frame=0, generation=0, latest, prediction=null, busy=false;
+let cached;
+function createDial(i){
+  const ticks=Array.from({length:80},(_,j)=>
+    '<path transform="rotate('+j*4.5+')" d="M0 -90V-'+(j%5?87:84)+'"/>').join('');
+  const marks=[0,1,2,3].map(j=>'<text x="'+[0,104,0,-104][j]+'" y="'+[-99,5,109,5][j]+'">'+j+'</text>').join('');
+  const hands=[i,i+2].map((n,j)=>{
+    const r=j?55:77;
+    return '<g id="hand'+n+'"><path d="M0 -36V-'+r+'" stroke="currentColor" stroke-width="1.5" opacity=".55" '+(j?'stroke-dasharray="4 3"':'')+'/><g transform="translate(0 -'+r+')"><circle r="13" fill="currentColor" opacity=".13"/>'+
+      (j?'<path d="M0 -9L9 0 0 9 -9 0Z" fill="currentColor" stroke="#091827" stroke-width="2"/>':'<circle r="7.5" fill="currentColor" stroke="#091827" stroke-width="2"/>')+'</g></g>';
+  }).join('');
+  $('dial'+i).innerHTML='<g fill="none" stroke="currentColor"><circle r="91" opacity=".18"/><g opacity=".47">'+ticks+'</g><path d="M0 -77L77 0 0 77 -77 0Z" opacity=".16"/><circle r="77" stroke-width="1.4" opacity=".6"/><circle r="55" stroke-dasharray="3 3" opacity=".6"/><circle r="37" fill="#08121e" opacity=".5"/></g><g font-size="16" font-weight="600">'+marks+'</g>'+hands+'<text font-size="29" font-weight="620" y="5" id="count'+i+'"></text><text y="20" font-size="10" letter-spacing="1.4">HELD</text>';
+}
+function settings(){
+  return {strength:+$('force').value/100000,middle:+$('gap').value,
+          bridge:+$('bridge').value,steps:+$('step').value};
+}
+// Construct separate runs from the same prepared states. Yield between
+// integrations so that superseded settings never paint stale results.
+async function calculate(id,p){
+  const {strength,middle,bridge,steps}=p;
+  const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
+  await tick();
+  if(id!==generation)return;
+  const pair=cached?.steps===steps?cached.pair:prepare(steps);
+  const reuse=cached?.steps===steps && cached.strength===strength && cached.middle===middle;
+  const sets=reuse?cached.sets.slice(0,2):[[],[]];
+  if(!reuse){
+    for(const order of orders){
+      for(const state of command(pair,order,strength,middle,0,steps)){
+        await tick();
+        if(id!==generation)return;
+        sets[0].push(follow(state,steps,40));
+        sets[1].push(follow(state,steps,0));
+      }
+    }
+  }
+  sets[2]=[];
+  for(const order of orders){
+    for(const state of command(pair,order,strength,middle,bridge,steps)){
+      await tick();
+      if(id!==generation)return;
+      sets[2].push(follow(state,steps,0));
+    }
+  }
+  return {...p,pair,sets};
+}
+function setBusy(value){
+  busy=value;
+  for(const id of ['time','play','next','end','csv','guess'])$(id).disabled=value;
+  document.querySelector('.workbench').setAttribute('aria-busy',value);
+  if(value){
+    text('clock','Running…');
+    text('live','Running simulation');
+    for(const id of ['finding','speed','matrix','badges'])text(id,'');
+    text('headline','Recomputing the four routes…');
+    for(let i=0;i<4;i++){
+      $('hand'+i).style.visibility='hidden';
+      text('v'+i,'–');
+    }
+    for(let i=0;i<2;i++)text('count'+i,'–');
+  }
+}
+let delay;
+function sync(){
+  const p=settings();
+  text('intro',modes[mode]);
+  text('condition',['Brake off · motors on','Brake off · motors off',p.bridge?'Link removed · motors off':'No link · motors off'][mode]);
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mode===mode));
+  document.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===p.strength));
+  $('strength').value=p.strength.toFixed(5);
+  $('force').setAttribute('aria-valuetext',p.strength.toFixed(5));
+  $('linkRow').hidden=mode===0;
+  $('timing').classList.toggle('single',mode===0);
+  $('invalid').hidden=true;
+  $('ask').hidden=$('guess').hidden=mode===2;
+  text('ask',mode===0?'Will cutting power change the total phase count at 12 s?':'Will temporary contact change the total phase count at 12 s?');
+  text('next',['Let go →',p.bridge?'Link & release →':'Run without link →','Back to potential'][mode]);
+  $('try').hidden=mode!==2;
+  text('try','Try 1.535, 1.580 and 1.528 at 380 ms with a 0.5 × link. Then switch the link off.');
+  if(mode===2 && !p.bridge)text('intro','The link is off. This repeats the independent trials. Turn it up to test temporary contact.');
+  if(mode===1 && !p.bridge)text('ask','The link is off. What happens on a repeat at 12 s?');
+}
+async function recalculate(){
+  clearTimeout(delay);
+  const id=++generation;
+  pause();
+  clearGuess();
+  sync();
+  setBusy(true);
+  let result;
+  try { result=await calculate(id,settings()); } catch(error){
+    if(id===generation){
+      text('clock','Run stopped');text('headline','Could not finish the simulation. Reset to retry.');
+      text('live',$('headline').textContent);console.error(error);
+    }
+    return;
+  }
+  if(!result || id!==generation)return;
+  cached=latest=result;
+  setBusy(false);
+  show(WAIT,true);pause();
+}
+function clearGuess(){
+  $('guess').value='';
+  prediction=null;
+  $('feedback').hidden=true;
+}
+function switchMode(target,play=false){
+  const guess=$('guess').value;
+  const useGuess=target===mode+1 && guess!=='' && !busy;
+  pause();
+  clearGuess();
+  if(useGuess)prediction=Number(guess);
+  mode=target;
+  sync();
+  if(busy)return;
+  if(innerWidth<=810 && (play || target===0))document.querySelector('.modes').scrollIntoView({block:'start'});
+  if(play && !reduced.matches){show(0);start();}
+  else {show(WAIT,true);pause();}
+}
+function describe(current,base){
+  const totals=current.sets[2];
+  const complete=current.all && (!base || base.all);
+  text('headline',complete?label(totals.length)+' across both chains':label(totals.length)+' held so far');
+  $('badges').innerHTML=[0,1,2,3].map(i=>'<b class="'+(totals.includes(i)?'lit':'')+'">'+i+'</b>').join('');
+  $('badges').setAttribute('aria-label','Held phases '+compact(totals));
+  let note;
+  if(!complete){
+    note=ms<WINDOW?'Waiting for a full second of samples.':'At least one route has yet to hold for a full second. The comparison is still open.';
+  }else if(mode===0){
+    const shared=orders.filter((_,j)=>current.rows[2*j].phase===current.rows[2*j+1].phase);
+    note=shared.length?shared.map(k=>k+' brings both chains to phase '+current.rows[k==='F'?0:2].phase+'.').join(' '):'Neither pulse order takes both chains to the same phase.';
+  }else{
+    const {added,lost}=compare(base,current)[2];
+    const before=mode===1?'With the motors on':'Run separately';
+    const after=mode===1?'after power is cut':'after temporary contact';
+    note=before+', the chains hold '+label(base.sets[2].length)+' ('+compact(base.sets[2])+'). ';
+    if(!added.length && !lost.length){
+      const same=base.rows.every((v,i)=>v.phase===current.rows[i].phase);
+      note+=same?'All four routes still reach the same marks.':'The same phases remain available, but the routes change.';
+    }else{
+      const changes=[];
+      if(added.length)changes.push('gain phase'+(added.length>1?'s ':' ')+added.join(' and '));
+      if(lost.length)changes.push('lose phase'+(lost.length>1?'s ':' ')+lost.join(' and '));
+      note+='They '+changes.join(' and ')+' '+after+'.';
+    }
+  }
+  if(complete && mode===2){
+    const individual=compare(base,current).slice(0,2);
+    const losses=individual.filter(x=>x.lost.length).length;
+    const gain=individual.map((x,i)=>x.added.length?['A','B'][i]:'').filter(Boolean);
+    if(gain.length && !losses){
+      note+=' '+(gain.length===2?'Both chains gain a choice.':'Chain '+gain[0]+' gains a choice.')+' Neither loses a phase.';
+    }else if(losses && totals.length>base.sets[2].length){
+      note+=losses===2?' Each chain also loses a phase of its own.':' One chain also loses a phase of its own.';
+    }
+  }
+  text('finding',note);
+  $('feedback').hidden=prediction===null || ms!==WAIT;
+  if(!$('feedback').hidden){
+    const actual=Math.sign(totals.length-base.sets[2].length);
+    text('feedback','Your prediction was '+['fewer phases','the same count','more phases'][prediction+1]+'. '+(!complete?'The comparison is incomplete.':(actual===prediction?'That matches this run.':'This run gave a different result.')));
+  }
+  const route=(s,i)=>s.rows[i].held?String(s.rows[i].phase):'–';
+  const rows=['Chain A','Chain B','Combined'];
+  const names=mode===1?['Motor on','Coasting']:['Separate','After link'];
+  if(mode===2 && latest.bridge===0)names[1]='Repeat';
+  const differences=base?compare(base,current):null;
+  const headers=base?['Phases',...names,'Gained','Lost']:['Route','Forward','Reverse','Distinct'];
+  const lines=rows.slice(0,base?3:2).map((name,i)=>{
+    let cells;
+    if(!base)cells=[route(current,i),route(current,i+2),current.sets[i].length];
+    else{
+      const d=differences[i];
+      cells=[compact(d.before),compact(d.after),complete?compact(d.added):'…',complete?compact(d.lost):'…'];
+    }
+    return '<tr><th scope="row" class="'+['a','b',''][i]+'">'+name+'</th>'+cells.map((v,j)=>'<td class="'+(base&&j>1?(j===2?'plus':'minus'):'')+'">'+v+'</td>').join('')+'</tr>';
+  });
+  $('matrix').innerHTML='<table><thead><tr>'+headers.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+lines.join('')+'</tbody></table>';
+  const range=s=>{
+    const speeds=s.rows.map(r=>r.rpm);
+    const low=Math.min(...speeds).toFixed(1),high=Math.max(...speeds).toFixed(1);
+    return (low===high?low:low+'–'+high)+' RPM';
+  };
+  text('speed','Rotor 24 across four routes · '+(base?names[0]+' '+range(base)+'  →  '+names[1]+' ':'')+range(current));
+}
+
+function show(at,announce=false){
+  if(busy)return;
+  ms=at;
+  $('time').value=ms;
+  text('clock',(ms/1000).toFixed(3)+' s');
+  const s=sample(latest.sets[mode],ms);
+  for(const [i,v] of s.rows.entries()){
+    const hand=$('hand'+i);
+    hand.style.visibility='visible';
+    hand.setAttribute('transform','rotate('+(90*(v.q%4))+')');
+    text('v'+i,v.held?v.phase:'–');
+  }
+  for(let i=0;i<2;i++)text('count'+i,s.sets[i].length);
+  describe(s,mode?sample(latest.sets[mode-1],ms):null);
+  if(announce)text('live',titles[mode]+'. '+$('clock').textContent+'. '+$('headline').textContent+'. '+$('finding').textContent+($('feedback').hidden?'':' '+$('feedback').textContent));
+}
+function pause(){
+  cancelAnimationFrame(frame);
+  frame=0;
+  text('play',ms===WAIT?'Replay':'Play');
+}
+// Continuous mapping from wall time to simulated milliseconds. Only the
+// presentation rate changes. All comparisons use equal simulated times.
+const wall=t=>t<=400?t*4:t<=2000?1600+t-400:3200+(t-2000)/6;
+const sim=t=>t<=1600?t/4:t<=3200?400+t-1600:2000+(t-3200)*6;
+function start(){
+  if(ms===WAIT)show(0);
+  const origin=performance.now()-wall(ms);
+  text('play','Pause');
+  function draw(now){
+    const t=Math.min(WAIT,Math.round(sim(Math.max(0,now-origin))));
+    show(t,t===WAIT);
+    if(t===WAIT)pause();else frame=requestAnimationFrame(draw);
+  }
+  frame=requestAnimationFrame(draw);
+}
+function exportRows(){
+  const {strength,middle,steps,bridge,sets}=latest;
+  const keys=['strength','middle_ms','link_scale_in_trial_3','rk4_step_ms','elapsed_ms'];
+  for(const title of titles)for(const route of ['AF','BF','AR','BR']){
+    keys.push(title+'_'+route+'_lag_quarters',title+'_'+route+'_rpm');
+  }
+  const lines=[keys.join(',')],traces=sets.flat();
+  for(let t=0;t<=WAIT;t++){
+    const row=[strength,middle,bridge,1/steps,t];
+    for(const x of traces)row.push(x.data[t],x.rpm[t]);
+    lines.push(row.join(','));
+  }
+  const url=URL.createObjectURL(new Blob([lines.join('\n')+'\n'],{type:'text/csv'}));
+  const a=document.createElement('a');
+  a.href=url;a.download='LUMIX-release-'+strength+'-'+middle+'-'+bridge+'-'+steps+'.csv';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+if(location.protocol==='file:'){
+  $('save').hidden=true;
+  document.querySelector('nav').setAttribute('title','These links open the other labs if saved in the same folder.');
+}
+createDial(0);createDial(1);
+$('play').onclick=()=>{if(frame){pause();show(ms,true)}else start()};
+$('time').oninput=()=>{pause();show(+$('time').value);pause()};
+$('time').onchange=()=>show(ms,true);
+$('end').onclick=()=>{show(WAIT,true);pause()};
+$('next').onclick=()=>switchMode((mode+1)%3,mode!==2);
+$('csv').onclick=exportRows;
+$('reset').onclick=()=>{
+  mode=0;
+  $('force').value=152800;$('gap').value='380';$('bridge').value='.5';$('step').value=1;
+  recalculate();
+};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>switchMode(+b.dataset.mode));
+document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{
+  $('force').value=Math.round(Number(b.dataset.b)*100000);recalculate();
+});
+$('strength').onchange=()=>{
+  const n=$('strength').valueAsNumber;
+  if(!Number.isFinite(n) || n<1.4 || n>1.8){sync();$('invalid').hidden=false;return}
+  $('force').value=Math.round(n*100000);
+  recalculate();
+};
+$('force').oninput=()=>{
+  $('strength').value=(+$('force').value/100000).toFixed(5);
+  $('force').setAttribute('aria-valuetext',$('strength').value);
+  pause();clearGuess();setBusy(true);generation++;
+  clearTimeout(delay);delay=setTimeout(recalculate,180);
+};
+$('force').onchange=recalculate;
+for(const name of ['gap','step','bridge'])$(name).onchange=recalculate;
+recalculate();
+
+</script>
+</body>
+</html>

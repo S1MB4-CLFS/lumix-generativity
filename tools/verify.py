@@ -86,17 +86,27 @@ def check_order():
     page.close()
     check_policy(page)
     require("index.html#lumix-projection" in page.resources, "Missing return to Spin and pressure.")
-    require(all(url.startswith("data:") or url in ("index.html#lumix-projection", "through-zero.html") or
+    require(all(url.startswith("data:") or url in ("index.html#lumix-projection", "through-zero.html", "let-go.html") or
                 (url.startswith("#") and url[1:] in page.anchors) for url in page.resources),
             "Unexpected pulse-order resource.")
     require(page.modes == ["0", "1", "2"], "Expected the original link and both probe controls.")
+    release = ROOT / "let-go.html"
+    experiment = Page()
+    experiment.feed(release.read_text(encoding="utf-8"))
+    experiment.close()
+    check_policy(experiment)
+    require(set(experiment.resources) == {"data:,", "index.html#lumix-projection", "pulse-order.html", "through-zero.html"},
+            "Check release navigation and external resources.")
+    require(experiment.downloads == [release.name], "Expected only the standalone release lab download.")
+    require(experiment.modes == ["0", "1", "2"], "Missing a release comparison.")
+    require(release.name in page.resources, "Missing link to Let go in Pulse order.")
     zero = ROOT / "through-zero.html"
     require("through-zero.html" in page.resources, "Missing link to the delay replay.")
     replay = Page()
     replay.feed(zero.read_text(encoding="utf-8"))
     replay.close()
     check_policy(replay)
-    require(set(replay.resources) == {"data:,", "index.html#lumix-projection", "pulse-order.html"},
+    require(set(replay.resources) == {"data:,", "index.html#lumix-projection", "pulse-order.html", release.name},
             "Check replay navigation and external resources.")
     with TemporaryDirectory() as tmp:
         out = Path(tmp) / "index.html"
@@ -105,9 +115,15 @@ def check_order():
         require((out.parent / lab.name).read_bytes() == lab.read_bytes(), "Stale public order lab.")
         require('href="pulse-order.html"' in out.read_text(encoding="utf-8"), "Missing lab in export.")
         require((out.parent / zero.name).read_bytes() == zero.read_bytes(), "Stale delay replay.")
+        require((out.parent / release.name).read_bytes() == release.read_bytes(), "Stale release lab.")
+        require('href="let-go.html"' in (out.parent / zero.name).read_text(encoding="utf-8"),
+                "Missing release link in exported delay lab.")
         with ZipFile(out.with_name("lumix-spin-and-pressure.zip")) as archive:
             require(archive.read(lab.name) == lab.read_bytes(), "Offline lab differs from source.")
             require(archive.read(zero.name) == zero.read_bytes(), "Offline delay replay differs.")
+            require(set(archive.namelist()) == {"index.html", lab.name, zero.name, release.name},
+                    "Unexpected offline inventory.")
+            require(archive.read(release.name) == release.read_bytes(), "Offline release lab differs.")
             offline = archive.read("index.html").decode()
             require('href="pulse-order.html"' in offline and 'href="through-zero.html"' in offline
                     and "How_we_reached_this.pdf" not in offline
@@ -170,4 +186,4 @@ if __name__ == "__main__":
     check_page()
     check_geometry()
     check_order()
-    print("OK: three labs, original plates, geometry, offline policies and the three-page ZIP.")
+    print("OK: four labs, original plates, geometry, offline policies and the four-page ZIP.")
